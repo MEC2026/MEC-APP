@@ -304,7 +304,7 @@ main.vin{animation:vin .22s ease-out}@keyframes vin{from{opacity:.4;transform:tr
 <script>
 'use strict';
 /* ================= إعدادات ثابتة (مفيش أي سر هنا) ================= */
-const APP_VERSION = '0.17.0';
+const APP_VERSION = '0.17.1';
 const APP_NOTES = ["🧾 الحصر بقى فيه كل بنود الشقة بالأقسام: هدم، ومباني، ومحارة ومناطق، وأطقم، وكهرباء وتكييف وشبكة، وعزل، وكرانيش، و60×60، ونجارة بالنوع، وشيش وناموسية، وبنود الشقة.", "✓ «اللي خلص» تحت كل أوضة، و«فاضل…»، والمنفذ والباقي في جدول الكميات.", "⚠️ التنبيهات المفتوحة: كمية عدّت المقايسة، أو بند خسران، أو هالك، أو تأخير مقاول، ومحدش يقفلها غير المالك.", "💰 تكلفة كل أوضة، و📅 مواعيد طلب الخامات، و🎨 اختيارات العميل لكل أوضة (لينك أو «العميل وافق»).", "📐 ملف الأوتوكاد بيتحفظ في درايف «MEC أوتوكاد» وبيتبعت واتساب، والكلام العربي بخط سوسة.", "👷 المقاول بيشوف في لينكه: فاضل كام ومحتاج كام في اليوم عشان يلحق."];
 const DEFAULT_EXEC = 'https://script.google.com/macros/s/AKfycbwnuGSvVmsDOeQhQP0NwERUdAPuGeKczGtzsM-vZa5JYeoLzLpGON8kRmPQ1vbO2OcnXQ/exec';
 const LS = 'mec.';
@@ -1350,23 +1350,82 @@ function personForm(t, p, force, preset){
 }
 
 /* ---------- مكان المشروع ---------- */
-function getLoc(ms = 9000){
+/* 0.17.1: getLocX بيفرّق بين: مرفوض / مقفول / ضعيف — ويرجع للشبكة لو الـ GPS ما ردّش */
+function geoOnce(hi, ms, age){
   return new Promise(res => {
-    if (!navigator.geolocation) return res(null);
-    let done = false; const t = setTimeout(() => { if (!done) { done = true; res(null); } }, ms);
-    navigator.geolocation.getCurrentPosition(p => { if (done) return; done = true; clearTimeout(t); res({lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy}); },
-      () => { if (done) return; done = true; clearTimeout(t); res(null); }, {enableHighAccuracy: true, timeout: ms - 500, maximumAge: 60000});
+    let done = false; const t = setTimeout(() => { if (!done) { done = true; res({code: 3}); } }, ms + 300);
+    try {
+      navigator.geolocation.getCurrentPosition(p => { if (done) return; done = true; clearTimeout(t); res({lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0)}); },
+        e => { if (done) return; done = true; clearTimeout(t); res({code: (e && e.code) || 2}); }, {enableHighAccuracy: hi, timeout: ms, maximumAge: age});
+    } catch (e) { if (!done) { done = true; clearTimeout(t); res({code: 2}); } }
   });
 }
-async function setHere(){
+async function getLocX(ms = 9000){
+  if (!navigator.geolocation) return {err: 'none'};
+  try { if (navigator.permissions) { const ps = await navigator.permissions.query({name: 'geolocation'}); if (ps.state === 'denied') return {err: 'denied'}; } } catch (e) {}
+  const hiMs = Math.max(2500, Math.round(ms * 0.6)), loMs = Math.max(2000, ms - hiMs);
+  const a = await geoOnce(true, hiMs, 60000);
+  if (a.lat !== undefined) return a;
+  if (a.code === 1) return {err: 'denied'};
+  const b = await geoOnce(false, loMs, 300000);
+  if (b.lat !== undefined) return b;
+  if (b.code === 1) return {err: 'denied'};
+  return {err: (a.code === 2 && b.code === 2) ? 'off' : 'weak'};
+}
+/* الدوال القديمة لسه بتاخد مكان أو null — ما بتوقفش الحضور ولا أي حفظ */
+async function getLoc(ms = 9000){
+  const r = await getLocX(ms);
+  if (r.err) { S.locErr = r.err; if (r.err === 'denied') locDeniedHint(); return null; }
+  S.locErr = ''; return r;
+}
+function locDeniedHint(){
+  const d = ymd(new Date()); if (store.get('locHint', '') === d) return;
+  store.set('locHint', d); setTimeout(() => toast('المكان مقفول للتطبيق — الحفظ تم من غير مكان. افتح «مكان المشروع» عشان تعرف تفتحه إزاي'), 2800);
+}
+const LOC_WHY = {
+  denied: {t: 'الإذن بالمكان مقفول للتطبيق', d: 'الموبايل أو كروم رافض يدّي المكان للتطبيق. ده إعداد بيتعمل مرة واحدة.'},
+  off:    {t: 'الـ GPS مقفول أو مش شغّال', d: 'الموبايل مش لاقي أي مصدر للمكان. افتح «الموقع» من الشريط اللي فوق.'},
+  weak:   {t: 'الإشارة ضعيفة', d: 'الموبايل ما لحقش يجيب المكان. اطلع جنب شباك أو بره المبنى وجرّب تاني، أو حط لينك جوجل ماب.'},
+  none:   {t: 'الموبايل ده مش بيدعم المكان', d: 'حط لينك المكان من جوجل ماب بدل كده.'}
+};
+function locHelp(p, why){
+  const w = LOC_WHY[why] || LOC_WHY.weak; $('#toast').classList.remove('on');
+  openSheet(`<h3>📍 ${w.t}</h3>
+    <p class="muted" style="margin:0 0 10px">${w.d}</p>
+    <div class="card" style="padding:10px 12px;margin-bottom:8px"><b>1) لو فاتح من كروم</b><ol style="margin:6px 0 0;padding-inline-start:20px;line-height:1.9">
+      <li>دوس على العلامة اللي جنب العنوان فوق (🔒 أو ⚙️)</li><li>«الأذونات» ← «الموقع»</li><li>اختار «سماح» — أو «إعادة ضبط الأذونات» وارجع افتح التطبيق</li></ol></div>
+    <div class="card" style="padding:10px 12px;margin-bottom:8px"><b>2) من إعدادات الموبايل</b><ol style="margin:6px 0 0;padding-inline-start:20px;line-height:1.9">
+      <li>الإعدادات ← التطبيقات ← «Chrome» (أو «MEC» لو مثبّت)</li><li>الأذونات ← الموقع ← «السماح أثناء الاستخدام»</li><li>وخلّي «الموقع الدقيق» شغّال</li></ol></div>
+    <div class="card" style="padding:10px 12px;margin-bottom:12px"><b>3) الـ GPS نفسه</b><div style="margin-top:6px;line-height:1.9">انزل الشريط اللي فوق وشغّل «الموقع» 📍</div></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="locRetry">🔄 جرّب تاني</button><button class="btn ghost" id="locLinkBtn">🗺️ حط لينك جوجل ماب</button></div>
+    <div id="locLinkBox" style="display:none;margin-top:12px">
+      <label class="f">لينك المكان من جوجل ماب</label><input class="in" id="locLink" dir="ltr" placeholder="https://maps.app.goo.gl/..." autocomplete="off">
+      <div class="muted" style="font-size:12px;margin:4px 0 8px">من جوجل ماب: دوس على المكان ← «مشاركة» ← «نسخ الرابط» وحطه هنا</div>
+      <button class="btn" id="locLinkSave">احفظ المكان</button><div class="err" id="locLinkErr"></div></div>`);
+  $('#locRetry').onclick = () => { closeSheet(); setHere(true); };
+  $('#locLinkBtn').onclick = () => { $('#locLinkBox').style.display = ''; $('#locLink').focus(); };
+  $('#locLinkSave').onclick = async () => {
+    const link = $('#locLink').value.trim();
+    if (!/^https?:\/\//i.test(link)) { $('#locLinkErr').textContent = 'حط لينك يبدأ بـ https://'; return; }
+    if (!navigator.onLine) { $('#locLinkErr').textContent = 'محتاج نت عشان يتحفظ المكان'; return; }
+    busy($('#locLinkSave'), true); $('#locLinkErr').textContent = '';
+    const r = await api('projectLocation', {code: p.code, link});
+    busy($('#locLinkSave'), false);
+    if (!r.ok) { $('#locLinkErr').textContent = r.error === 'badMap' ? 'اللينك ده مش فيه مكان. افتح المكان في جوجل ماب وانسخ لينك المشاركة' : errMsg(r); return; }
+    Object.assign(p, {map: r.map, lat: r.lat, lng: r.lng}); store.set('projects', S.projects); closeSheet(); render(); toast('اتسجل مكان المشروع ✓');
+  };
+}
+async function setHere(again){
+  again = again === true;
   const p = findProject(S.project); if (!p) return;
-  if (!confirmBox(located(p) ? `تغيّر مكان «${p.name}» لمكانك دلوقتي؟ المكان القديم هيتشال. اعمل كده وانت واقف في الموقع.` : `تسجّل مكانك دلوقتي على إنه مكان «${p.name}»؟ اعمل كده وانت واقف في الموقع.`)) return;
+  if (!again && !confirmBox(located(p) ? `تغيّر مكان «${p.name}» لمكانك دلوقتي؟ المكان القديم هيتشال. اعمل كده وانت واقف في الموقع.` : `تسجّل مكانك دلوقتي على إنه مكان «${p.name}»؟ اعمل كده وانت واقف في الموقع.`)) return;
   toast('بيجيب مكانك…');
-  const loc = await getLoc(15000);
-  if (!loc) { toast('الموبايل ما ادّاش المكان. شغّل الـ GPS واسمح للتطبيق'); return; }
+  const loc = await getLocX(15000);
+  if (loc.err) { locHelp(p, loc.err); return; }
+  if (loc.acc > 100 && !confirmBox(`🟠 المكان تقريبي — الدقة حوالي ${loc.acc} متر.\nالأحسن تطلع بره أو جنب شباك وتجرّب تاني.\nتحفظه كده برضو؟`)) { locHelp(p, 'weak'); return; }
   const r = await api('projectLocation', {code: p.code, lat: loc.lat, lng: loc.lng});
   if (!r.ok) { toast(errMsg(r)); return; }
-  Object.assign(p, {map: r.map, lat: r.lat, lng: r.lng}); store.set('projects', S.projects); render(); toast('اتسجل مكان المشروع ✓');
+  Object.assign(p, {map: r.map, lat: r.lat, lng: r.lng}); store.set('projects', S.projects); render(); toast(`اتسجل مكان المشروع ✓ (دقة ${loc.acc || '؟'} م)`);
 }
 
 /* ---------- الحضور ---------- */
@@ -2816,7 +2875,7 @@ function wireShell(){
     $('#pList').querySelectorAll('[data-open]').forEach(openP);
   };
   const id = x => document.getElementById(x);
-  ['hereBtn','hereTop','hereChange'].forEach(x => { if (id(x)) id(x).onclick = setHere; });
+  ['hereBtn','hereTop','hereChange'].forEach(x => { if (id(x)) id(x).onclick = () => setHere(false); });
   if (S.project) loadSecStat(S.project);
   if (id('newProj')) id('newProj').onclick = () => projectForm('');
   if (id('editProj')) id('editProj').onclick = () => projectForm(S.project);
