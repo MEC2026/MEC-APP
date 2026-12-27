@@ -1,7 +1,7 @@
 // MEC-APP service worker: الصفحة نفسها دايما من النت لو متاح (عشان التحديث يوصل)، والباقي من الكاش
-const CACHE = 'mec-app-v0.18.2';
+const CACHE = 'mec-app-v0.18.4';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './logo-512.png', './badge-96.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'}))))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== 'mec-share').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin && !isFont) return;
   if (req.mode === 'navigate') {
     // النت الضعيف في الموقع: لو الصفحة ما جاتش في 4 ثواني تفتح من الموبايل، والجديدة بتتحفظ للمرة الجاية
-    const net = fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put('./index.html', c)); } return r; });
+    const net = fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put('./index.html', c)); } return r; });
     e.respondWith(Promise.race([net, new Promise(res => setTimeout(() => caches.match('./index.html').then(h => h && res(h)), 4000))])
       .catch(() => offline()).then(r => r || offline()));
     return;
