@@ -309,8 +309,8 @@ body.lite *{animation:none!important;transition:none!important}body.lite img{ima
 <script>
 'use strict';
 /* ================= إعدادات ثابتة (مفيش أي سر هنا) ================= */
-const APP_VERSION = '0.18.4';
-const APP_NOTES = ["🏗️ الموقع: علّم على اللوحة اللي اتعمل بتاريخه ومين عمله، ومهام وملاحظات وصور، وكل أوضة بحيطانها A B C D.", "🛠️ «اصنع بند»: أي بند بأي وحدة بخاماته وعمالته وتكلفته، ويتحفظ قالب.", "⚠️ وقت حساب المقاول: ملاحظات شغله قدامك، المفتوحة واللي اتقفلت بالصور.", "📐 المسقط بالأبواب والشبابيك والمقاسات.", "📱 المالك: 👥 الفريق بيبيّن مين سامح ومين قافل المكان والكاميرا والمايك والإشعارات على موبايله.", "📐 الحصر: «رحّل للمقايسة» بيرحّل الحصر كله دايمًا (حتى لو فاتح أوضة)، وبيقترح البند، وبينبّه لو الوحدة مختلفة.", "🏢 «انسخ الدور» بينسخ الأوض بأماكنها وأبوابها المشتركة من غير علامات «خلص». وتقدر تمسح دور أو بند عام وترجّعه من «🗑️ الممسوح».", "📦 الخامات: الشكاير والبساتل بعدد صحيح، ومعاها الأطقم والأبواب والشبابيك.", "✓ «اللي خلص»: البند بيظهر مرة واحدة حتى لو فيه كذا باب، ولو الحفظ ما وصلش لجوجل التطبيق بيقولك وبيبعته تاني.", "🎤 «4 ونص» و«3 وربع» بيتحسبوا صح، وإعدادات الحصر بقت واحدة لكل الفريق في المشروع.", "🔄 النسخة الجديدة من التطبيق بتظهر على طول."];
+const APP_VERSION = '0.18.5';
+const APP_NOTES = ["🗑️ المالك يقدر يمسح اللي اتسجل غلط، وبيفضل 30 يوم في ⚙️ ← سلة المسح. اللي عليه دفع ما يتمسحش.", "🔔 المهام والملاحظات بقت توصل للي عليه في الجرس وعلى الموبايل.", "🏗️ الموقع: علّم على اللوحة اللي اتعمل بتاريخه ومين عمله، ومهام وملاحظات وصور، وكل أوضة بحيطانها A B C D.", "🛠️ «اصنع بند»: أي بند بأي وحدة بخاماته وعمالته وتكلفته، ويتحفظ قالب.", "⚠️ وقت حساب المقاول: ملاحظات شغله قدامك، المفتوحة واللي اتقفلت بالصور.", "📐 المسقط بالأبواب والشبابيك والمقاسات.", "📱 المالك: 👥 الفريق بيبيّن مين سامح ومين قافل المكان والكاميرا والمايك والإشعارات على موبايله.", "📐 الحصر: «رحّل للمقايسة» بيرحّل الحصر كله دايمًا (حتى لو فاتح أوضة)، وبيقترح البند، وبينبّه لو الوحدة مختلفة.", "🏢 «انسخ الدور» بينسخ الأوض بأماكنها وأبوابها المشتركة من غير علامات «خلص». وتقدر تمسح دور أو بند عام وترجّعه من «🗑️ الممسوح».", "📦 الخامات: الشكاير والبساتل بعدد صحيح، ومعاها الأطقم والأبواب والشبابيك.", "✓ «اللي خلص»: البند بيظهر مرة واحدة حتى لو فيه كذا باب، ولو الحفظ ما وصلش لجوجل التطبيق بيقولك وبيبعته تاني.", "🎤 «4 ونص» و«3 وربع» بيتحسبوا صح، وإعدادات الحصر بقت واحدة لكل الفريق في المشروع.", "🔄 النسخة الجديدة من التطبيق بتظهر على طول."];
 const DEFAULT_EXEC = 'https://script.google.com/macros/s/AKfycbwnuGSvVmsDOeQhQP0NwERUdAPuGeKczGtzsM-vZa5JYeoLzLpGON8kRmPQ1vbO2OcnXQ/exec';
 const LS = 'mec.';
 
@@ -1270,7 +1270,7 @@ function personView(t, p){
     </div>
     <details class="card pvData" style="margin-top:10px;padding:4px 14px"><summary class="mi" style="cursor:pointer">البيانات</summary>
       <div class="money ${S.masked ? 'masked' : ''}">${rows.map(([k, v]) => `<div class="mi" style="font-weight:400"><small class="muted" style="width:105px;flex:none">${k}</small><span style="flex:1;min-width:0">${v}</span></div>`).join('')}</div></details>
-    <div id="pvMore"></div>`);
+    <div id="pvMore"></div>${trBig(t, p.code, p.name)}`); S.trRe = () => personView(t, p);
   if ($('#pvSum')) api('workerAccount', {code: p.code}).then(r => { if (!$('#pvBal')) return;
     if (!r.ok || !r.account) { $('#pvBal').textContent = '—'; $('#pvLast').textContent = '—'; return; }
     const b = r.account.total.balance, wd = r.account.days.filter(d => d.st !== 'غياب').map(d => d.date).sort().pop();
@@ -1497,7 +1497,7 @@ async function attendanceSheet(code, date){
       ${list.map(w => { const x = rows[w.code], s = state[w.code];
         return `<div class="card" style="padding:10px 12px;margin-bottom:8px">
           <div class="row" style="gap:8px">${w.photo ? avatar(w, 30) : ''}<b style="flex:1;min-width:0">${esc(w.name)} <small class="muted" style="font-weight:400">${esc(w.trade || '')}</small></b>
-            ${x ? pin(x.flag, x.dist) : ''}${x && x.state === 'مبدئي' ? '<span class="pill p-warn">مبدئي</span>' : ''}${w.status === 'مستني تأكيد' ? '<span class="pill p-warn">عامل جديد</span>' : ''}</div>
+            ${x ? pin(x.flag, x.dist) : ''}${x && x.state === 'مبدئي' ? '<span class="pill p-warn">مبدئي</span>' : ''}${w.status === 'مستني تأكيد' ? '<span class="pill p-warn">عامل جديد</span>' : ''}${x ? trB('att', x.id, 'يومية ' + w.name) : ''}</div>
           <div class="row" style="gap:6px;margin-top:8px">${ST_LIST.map(o => `<button class="tab ${s.st === o ? 'on' : ''}" data-w="${esc(w.code)}" data-st="${o}" style="flex:1">${o}</button>`).join('')}</div>
           <div class="row" style="gap:8px;margin-top:8px;font-size:13px"><span class="muted" style="flex:1">ساعات زيادة</span>
             <button class="pill p-info" data-hm="${esc(w.code)}" aria-label="أقل">−</button><b style="min-width:22px;text-align:center" id="h_${esc(w.code)}">${s.hours}</b><button class="pill p-info" data-hp="${esc(w.code)}" aria-label="أكتر">＋</button></div>
@@ -1508,6 +1508,7 @@ async function attendanceSheet(code, date){
       ${canRecord() ? `<button class="btn gold" id="atSave" style="margin-top:8px">${past && !direct ? 'ابعت طلب التعديل' : 'سجّل اليوميات'}</button>` : ''}
       ${isBoss() || role() === 'engineer' ? `<button class="btn ghost" id="atReq" style="margin-top:8px">طلبات تعديل اليوميات</button>` : ''}
       ${canPay() ? `<button class="btn ghost" id="atExp" style="margin-top:8px">${ic('download')} تصدير كشف اليوميات (إكسيل)</button>` : ''}`;
+    S.trRe = () => attendanceSheet(code, r.date);
     wirePins($('#atBody'));
     if (['owner','manager','engineer','supervisor','supervisor2','accountant'].includes(role())) outBox(code, r.date, list.map(w => ({code: w.code, name: w.name, trade: w.trade, st: (state[w.code] || {}).st || ''})), state);
     document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { state[b.dataset.w].st = b.dataset.st; document.querySelectorAll(`[data-w="${b.dataset.w}"]`).forEach(x => x.classList.toggle('on', x === b)); });
@@ -1779,14 +1780,15 @@ function drawAccount(){
     ${a.moves.length ? `<div class="card money ${S.masked ? 'masked' : ''}" style="padding:2px 14px">${a.moves.slice().reverse().map(m => `<div class="mi" style="font-weight:400;flex-wrap:wrap">
       <span class="pill ${m.type === 'دفع' ? 'p-ok' : m.type === 'سلفة' ? 'p-info' : 'p-bad'}">${esc(m.type)}</span>
       <span style="flex:1;min-width:0"><b class="mv">${nf(m.amount)}</b> ج <small class="muted">· ${esc(fmtDate(m.date))}${m.method ? ' · ' + esc(m.method) : ''}${m.note ? ' · ' + esc(m.note) : ''}</small><small class="muted" style="display:block">${esc(m.by)}${m.source ? ' · ' + esc(m.source) : ''}</small></span>
-      ${m.type === 'دفع' ? `<button class="pill p-info" data-rc="${esc(m.id)}">الإيصال</button>` : ''}</div>`).join('')}</div>` : '<div class="muted">لسه مفيش</div>'}
+      ${m.type === 'دفع' ? `<button class="pill p-info" data-rc="${esc(m.id)}">الإيصال</button>` : m.type === 'خصم' ? trB('move', m.id, 'خصم ' + nf(m.amount) + ' ج') : ''}</div>`).join('')}</div>` : '<div class="muted">لسه مفيش</div>'}
     <h4 style="margin:14px 0 6px">الأيام</h4>
     ${Object.keys(weeks).sort().reverse().map(k => { const l = weeks[k], cnt = l.reduce((s, d) => s + ({'كامل':1,'نص':0.5}[d.st] || 0), 0);
       return `<div class="grp">أسبوع ${esc(fmtDate(k))} · ${cnt} يوم · <span class="mv">${nf(l.reduce((s, d) => s + d.amount, 0))}</span> ج</div>
       <div class="card money ${S.masked ? 'masked' : ''}" style="padding:2px 14px">${l.slice().reverse().map(d => `<div class="mi" style="font-weight:400">
         <span style="flex:1;min-width:0">${esc(dshort(d.date))} <small class="muted">· ${esc(d.projName)}</small>${d.state === 'مبدئي' ? ' <span class="pill p-warn">مبدئي</span>' : ''}</span>
-        ${pin(d.flag, d.dist)}<span style="min-width:44px">${esc(d.st)}${d.hours ? ` +${d.hours}س` : ''}</span><b class="mv" style="min-width:52px;text-align:left">${nf(d.amount)}</b></div>`).join('')}</div>`; }).join('') || '<div class="muted">لسه مفيش أيام</div>'}`;
+        ${pin(d.flag, d.dist)}<span style="min-width:44px">${esc(d.st)}${d.hours ? ` +${d.hours}س` : ''}</span><b class="mv" style="min-width:52px;text-align:left">${nf(d.amount)}</b>${trB('att', d.id, w.name + ' ' + d.date)}</div>`).join('')}</div>`; }).join('') || '<div class="muted">لسه مفيش أيام</div>'}`;
   wirePins($('#acBody'));
+  S.trRe = () => accountSheet(w.code);
   $('#acPay').onclick = () => payStart();
   document.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => moveForm(b.dataset.mv));
   document.querySelectorAll('[data-rc]').forEach(b => b.onclick = () => showReceipt(S.acc, S.acc.moves.find(m => m.id === b.dataset.rc)));
@@ -1819,15 +1821,16 @@ function drawSupplyAccount(){
     ${a.moves.length ? `<div class="card money ${S.masked ? 'masked' : ''}" style="padding:2px 14px">${a.moves.slice().reverse().map(m => `<div class="mi" style="font-weight:400;flex-wrap:wrap">
       <span class="pill ${m.type === 'دفع' ? 'p-ok' : m.type === 'سلفة' ? 'p-info' : 'p-bad'}">${esc(m.type === 'سلفة' ? 'تحت الحساب' : m.type)}</span>
       <span style="flex:1;min-width:0"><b class="mv">${nf(m.amount)}</b> ج <small class="muted">· ${esc(fmtDate(m.date))}${m.method ? ' · ' + esc(m.method) : ''}${m.note ? ' · ' + esc(m.note) : ''}</small><small class="muted" style="display:block">${esc(m.by)}${m.source ? ' · ' + esc(m.source) : ''}</small></span>
-      ${m.type === 'دفع' ? `<button class="pill p-info" data-rc="${esc(m.id)}">الإيصال</button>` : ''}</div>`).join('')}</div>` : '<div class="muted">لسه مفيش</div>'}
+      ${m.type === 'دفع' ? `<button class="pill p-info" data-rc="${esc(m.id)}">الإيصال</button>` : m.type === 'خصم' ? trB('move', m.id, 'خصم ' + nf(m.amount) + ' ج') : ''}</div>`).join('')}</div>` : '<div class="muted">لسه مفيش</div>'}
     <h4 style="margin:14px 0 6px">${isS ? 'التوريدات' : 'الأيام'}</h4>
     ${Object.keys(months).sort().reverse().map(k => { const l = months[k];
       return `<div class="grp">${esc(new Date(k + '-01T00:00:00').toLocaleDateString('ar-EG', {month: 'long', year: 'numeric'}))} · <span class="mv">${nf(l.reduce((s, d) => s + d.amount, 0))}</span> ج</div>
       <div class="card money ${S.masked ? 'masked' : ''}" style="padding:2px 14px">${l.slice().reverse().map(d => `<div class="mi" style="font-weight:400">
         <span style="flex:1;min-width:0">${esc(dshort(d.date))} <small class="muted">· ${esc(d.projName)}</small><small style="display:block">${esc(d.desc)}${d.trucks ? ` <span class="muted">(${esc(d.trucks)})</span>` : ''}</small>
           ${d.state === 'مبدئي' ? '<span class="pill p-warn">مبدئي</span>' : ''}${d.noPrice ? ' <span class="pill p-warn">السعر لسه</span>' : ''}</span>
-        ${pin(d.flag, d.dist)}<b class="mv" style="min-width:56px;text-align:left">${d.noPrice ? '—' : nf(d.amount)}</b></div>`).join('')}</div>`; }).join('') || '<div class="muted">لسه مفيش</div>'}`;
+        ${pin(d.flag, d.dist)}<b class="mv" style="min-width:56px;text-align:left">${d.noPrice ? '—' : nf(d.amount)}</b>${trB(isS ? (/^EX/.test(d.id) ? 'exp' : 'del') : 'eq', d.id, d.desc + ' ' + d.date)}</div>`).join('')}</div>`; }).join('') || '<div class="muted">لسه مفيش</div>'}`;
   wirePins($('#acBody'));
+  S.trRe = () => accountSheet(w.code);
   $('#acPay').onclick = () => payStart();
   if ($('#acKam')) $('#acKam').onclick = () => kamSheet(isS ? {tab: 'del', sup: w.code, mat: '', proj: '', per: 'all'} : {tab: 'eq', eq: w.code, proj: '', per: 'all'});
   if ($('#acStmt')) $('#acStmt').onclick = () => { const ph = (w.phones || '').split('، ')[0]; window.open(`https://wa.me/${ph ? waPhone(ph) : ''}?text=` + encodeURIComponent(stmt), '_blank'); };
@@ -2390,9 +2393,10 @@ async function supplySheet(code, date){
         ${canPay() ? (x.needPrice ? '<span class="pill p-warn">السعر لسه</span>' : x.amount !== '' ? `<span class="pill p-ok"><span class="mv">${nf(x.amount)}</span> ج</span>` : '') : ''}
         ${x.bon ? `<a class="pill p-info" href="${esc(x.bon)}" target="_blank" rel="noopener">البون</a>` : ''}
         <small class="muted" style="flex:1;text-align:left">${esc(x.recv || x.by)}${x.recv ? ` <span style="font-size:11px">(سجّلها ${esc(x.by)})</span>` : ''}</small>
-        ${(x.needSize && canFix()) || (canPay() && (x.needPrice || x.needSize)) ? `<button class="pill p-info" data-fix="${esc(x.id)}">كمّل</button>` : canPay() ? `<button class="pill p-info" data-fix="${esc(x.id)}">تعديل</button>` : ''}
+        ${(x.needSize && canFix()) || (canPay() && (x.needPrice || x.needSize)) ? `<button class="pill p-info" data-fix="${esc(x.id)}">كمّل</button>` : canPay() ? `<button class="pill p-info" data-fix="${esc(x.id)}">تعديل</button>` : ''}${trB('del', x.id, x.mat + ' من ' + x.supName)}
       </div></div>`).join('') || `<div class="card empty" style="padding:18px">${ic('truck')}<div>${r.date === r.today ? 'فيه نقلات النهارده؟ 🚚' : 'مفيش توريدات في اليوم ده'}</div></div>`}
     ${canPay() ? `<button class="btn ghost" id="spPend" style="margin-top:6px">التوريدات اللي ناقصها سعر أو مقاس</button>` : ''}`;
+  S.trRe = () => supplySheet(code, r.date);
   wirePins($('#spBody'));
   if ($('#spNew')) $('#spNew').onclick = () => deliveryForm(code, r.date, null);
   document.querySelectorAll('[data-rec]').forEach(b => b.onclick = () => deliveryForm(code, r.date, r.recent[Number(b.dataset.rec)]));
@@ -2623,8 +2627,8 @@ async function eqSheet(code, date){
       ${codes.map(c => { const e = byCode(c), s = st[c], x = s.row;
         return `<div class="card" style="padding:10px 12px;margin-bottom:8px">
           <div class="row" style="gap:8px">${e.photo ? avatar(e, 30) : ''}<b style="flex:1;min-width:0">${esc(e.name)} <small class="muted" style="font-weight:400">${esc([e.etype, e.own === 'شركة' ? 'تبع الشركة' : '', e.plate].filter(Boolean).join(' · '))}</small></b>
-            ${x ? pin(x.flag, x.dist) : ''}${x && x.state === 'مبدئي' ? '<span class="pill p-warn">مبدئي</span>' : ''}${e.status === 'مستني تأكيد' ? '<span class="pill p-warn">جديدة</span>' : ''}</div>
-          <div class="row" style="gap:6px;margin-top:8px">${(e.unit || 'يوم') === 'يوم' ? `<button class="tab ${Number(s.qty) > 0 ? 'on' : ''}" data-eqd="${esc(c)}" style="flex:1">✓ اشتغلت</button><button class="tab ${s.qty === '0' ? 'on' : ''}" data-eqn="${esc(c)}" style="flex:1">ما اشتغلتش</button>`
+            ${x ? pin(x.flag, x.dist) : ''}${x && x.state === 'مبدئي' ? '<span class="pill p-warn">مبدئي</span>' : ''}${e.status === 'مستني تأكيد' ? '<span class="pill p-warn">جديدة</span>' : ''}${x ? trB('eq', x.id, 'تسجيل ' + e.name) : ''}</div>
+          <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${(e.unit || 'يوم') === 'يوم' ? `<button class="tab ${Number(s.qty) > 0 ? 'on' : ''}" data-eqd="${esc(c)}" style="flex:1">✓ اشتغلت</button><button class="tab ${s.qty === '0' ? 'on' : ''}" data-eqn="${esc(c)}" style="flex:1">ما اشتغلتش</button>`
               : `<span class="muted" style="font-size:13px;min-width:62px">${esc(e.unit)}ات</span><input class="in" data-eq="${esc(c)}" inputmode="decimal" dir="ltr" value="${esc(s.qty)}" placeholder="0" style="flex:1">`}
             <label class="pill p-info" style="cursor:pointer" title="صورة العداد الصبح">${ic('camera')} صبح${s.m1 || (x && x.m1) ? ' ✓' : ''}<input type="file" accept="image/*" capture="environment" data-m1="${esc(c)}" hidden></label>
             <label class="pill p-info" style="cursor:pointer" title="صورة العداد آخر اليوم">${ic('camera')} آخر${s.m2 || (x && x.m2) ? ' ✓' : ''}<input type="file" accept="image/*" capture="environment" data-m2="${esc(c)}" hidden></label></div>
@@ -2635,6 +2639,7 @@ async function eqSheet(code, date){
       ${canRecord() ? `<button class="btn ghost" id="eqAdd">${ic('plus')} معدة من القايمة</button>
         ${canRecvFor() ? recvField('eqRecv', S.eqRecv || '', p) : ''}
         <div class="err" id="eqErr"></div><button class="btn gold" id="eqSave" style="margin-top:8px">سجّل</button>` : ''}`;
+    S.trRe = () => eqSheet(code, r.date);
     if (canRecvFor()) wireRecv('eqRecv', v => { S.eqRecv = v; });
     $('#sheetBody').scrollTop = y;
     wirePins($('#eqBody'));
@@ -6127,7 +6132,8 @@ function reqMenu(x, code, t){
     <div style="margin-top:6px">${purPill(x.st)}${x.why && x.st === 'اتلغى' ? ` <small class="muted">${esc(x.why)}</small>` : ''}</div>
     ${x.exps.length ? `<div class="sline">${x.exps.map(e => `اشتراه ${esc(e.by)} ${n1(e.qty)} يوم ${esc(e.date)}${e.recv !== '' ? ' · وصل ' + n1(e.recv) : ''}`).join('<br>')}</div>` : ''}
     ${open ? `<button class="btn ghost" id="rmLink" style="margin-top:10px">📲 ابعت لينك للمورد (يأكد السعر والميعاد)</button><button class="btn ghost" id="rmCan" style="margin-top:8px;color:var(--bad)">⛔ إلغاء بسبب</button>` : ''}
-    <button class="btn ghost" id="rmBack" style="margin-top:8px">رجوع</button>`);
+    ${trBig('req', x.id, x.mat + ' ' + x.no)}
+    <button class="btn ghost" id="rmBack" style="margin-top:8px">رجوع</button>`); S.trRe = () => purSheet(code, t);
   $('#rmBack').onclick = () => purSheet(code, t);
   if ($('#rmLink')) $('#rmLink').onclick = () => supLinkForm([x.id]);
   if ($('#rmCan')) $('#rmCan').onclick = async () => { const why = prompt('ليه بتلغيه؟'); if (!why || !why.trim()) return; const r = await qSave('purCancel', {id: x.id, why: why.trim()}, 'إلغاء ' + x.mat); toast(r.ok ? (r.queued ? QMSG : 'اتلغى ✓') : purErr(r)); purSheet(code, t); };
@@ -6495,7 +6501,8 @@ function expDetail(m, code, r){
     ${m.photo ? `<a class="btn ghost" href="${esc(m.photo)}" target="_blank" rel="noopener" style="margin-top:8px">📎 الفاتورة / الصورة</a>` : ''}
     ${m.k === 'buy' && m.recv === '' && m.st !== 'اتلغى' ? `<button class="btn ghost" id="edRv" style="margin-top:8px">✅ استلمت في الموقع</button>` : ''}
     ${(m.k === 'buy' || m.k === 'exp') && m.st !== 'اتلغى' && (m.byId === 'me' || purMon()) ? `<button class="btn ghost" id="edCx" style="margin-top:8px;color:var(--bad)">⛔ إلغاء بسبب</button>` : ''}
-    <button class="btn ghost" id="edBk" style="margin-top:8px">رجوع</button>`);
+    ${['buy', 'exp', 'del', 'eq'].includes(m.k) ? trBig({buy: 'exp', exp: 'exp', del: 'del', eq: 'eq'}[m.k], m.id, m.desc) : ''}
+    <button class="btn ghost" id="edBk" style="margin-top:8px">رجوع</button>`); S.trRe = () => expChat(code, {}, false);
   $('#edBk').onclick = () => expChat(code, {}, true);
   if ($('#edItGo')) $('#edItGo').onclick = async () => { busy($('#edItGo'), true); const x = await qSave('expItem', {id: m.id, k: m.k, item: $('#edIt').value}, 'تسكين: ' + m.desc.slice(0, 30)); busy($('#edItGo'), false);
     if (!x.ok) { toast(purErr(x)); return; } buzz(15); toast(x.queued ? QMSG : 'اتسكّن ✓'); (x.flags || []).slice(0, 2).forEach(t => toast(t)); expChat(code, {}, false); };
@@ -7495,17 +7502,18 @@ async function kCardSheet(code, kc, tab){
   let body = '';
   if (t === 'b') body = c.asg.map(a => `<div class="irow"><div class="row"><b style="flex:1">${esc(a.item)}${a.sub ? ' · ' + esc(a.sub) : ''}</b><small class="muted">${nf(a.done)} من ${nf(a.qty)} ${esc(a.unit)}</small></div>${kBar(a.qty ? Math.round(a.done / a.qty * 100) : null)}
       <small class="muted">${M ? 'المصنعية ' + nf(a.rate) + ' ج · ' : ''}${a.ret ? 'محتجز ' + a.ret + '% · ' : ''}${a.war ? 'ضمان ' + a.war + ' شهر · ' : ''}${a.st === 'اتقفل' ? 'اتقفل' : ''}</small>
-      ${S.kx && S.kx.canPrep ? `<div class="row" style="gap:6px;margin-top:6px"><button class="chip" data-kq="${esc(a.id)}">➕ سجّل كمية</button>${canAp ? `<button class="chip" data-ka="${esc(a.id)}">✏️</button>` : ''}</div>` : ''}</div>`).join('');
+      ${S.kx && S.kx.canPrep ? `<div class="row" style="gap:6px;margin-top:6px"><button class="chip" data-kq="${esc(a.id)}">➕ سجّل كمية</button>${canAp ? `<button class="chip" data-ka="${esc(a.id)}">✏️</button>` : ''}${trB('asg', a.id, a.item + ' · ' + c.name)}</div>` : ''}</div>`).join('');
   else if (t === 'n') body = '<div id="kcN" class="muted">بيحمّل…</div>';
   else if (t === 'x') body = r.exts.length ? r.exts.map(e => `<button class="irow" data-kx="${esc(e.id)}"><div class="row"><b style="flex:1">مستخلص ${e.no}</b>${kPill(e.st)}</div><small class="muted">لحد ${esc(e.to)}${M ? ' · الصافي ' + nf(Math.round(e.net)) + ' ج' : ''}</small></button>`).join('') : '<small class="muted">لسه مفيش</small>';
   else if (t === 'p') body = c.pays.length ? c.pays.map(p => `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1">${esc(p.date)} · ${esc(p.type)} · ${esc(p.method || '')}${p.note ? ' · ' + esc(p.note) : ''}</span><b>${money(p.amount)}</b><button class="chip" title="إيصال" data-rcp="${esc(JSON.stringify({n: c.name, a: p.amount, m: p.method || '', d: p.date, t: p.type, note: p.note || '', pr: code}))}">🖨️</button></div>`).join('') : '<small class="muted">لسه مفيش دفعات</small>';
-  else body = wait.length ? wait.map(p => `<div class="irow"><div class="row"><b style="flex:1">${esc(p.name)}</b><span>${nf(p.qty)}</span></div><small class="muted">${esc(p.date)} · ${esc(p.state)}${p.bill ? '' : ' · مش بيتحاسب'}</small>
+  else body = wait.length ? wait.map(p => `<div class="irow"><div class="row"><b style="flex:1">${esc(p.name)}</b><span>${nf(p.qty)}</span>${trB('kq', p.id, p.name + ' ' + nf(p.qty))}</div><small class="muted">${esc(p.date)} · ${esc(p.state)}${p.bill ? '' : ' · مش بيتحاسب'}</small>
       ${canAp && p.state === 'مستني استلام' ? `<div class="row" style="gap:6px;margin-top:6px"><button class="chip" data-qa="all" data-qi="${esc(p.id)}">حاسبه عليها كلها</button><button class="chip" data-qa="pct" data-qi="${esc(p.id)}">نسبة</button><small class="muted">أو سيبها لحد الاستلام</small></div>` : ''}</div>`).join('') : '<small class="muted">مفيش حاجة مستنية</small>';
   $('#kcB').innerHTML = `${c.donePct != null ? `<div class="row"><small style="flex:1">المنفذ من المسند</small><b>${c.donePct}%</b></div>${kBar(c.donePct)}` : ''}
     ${M ? `<div class="row"><small style="flex:1">المدفوع من المنفذ</small><b>${c.paidPct == null ? '—' : c.paidPct + '%'}</b></div>${kBar(c.paidPct)}<div class="row"><small style="flex:1">المحتجز عندنا</small><b>${money(c.money.ret)}</b></div>` : ''}
     <div class="card" style="margin:8px 0;padding:8px 10px"><b>📈 منفذ الأسبوع ده</b><div class="row"><span style="flex:1">لحد النهارده</span><b>${nf(c.week.qty)} ${esc(c.week.unit)} ${c.week.avg ? `<small class="muted">(متوسطه ${nf(c.week.avg)})</small> ${c.week.qty >= c.week.avg ? '<span style="color:var(--ok)">▲</span>' : '<span class="redd">▼</span>'}` : ''}</b></div><small class="muted">المتوقع لآخر الأسبوع: ${nf(c.week.expect)}</small></div>
     <div class="seg">${tabs.map(([k, n]) => `<button class="${t === k ? 'on' : ''}" data-kct="${k}">${n}</button>`).join('')}</div><div style="margin-top:8px">${body}</div>
     <div class="row" style="gap:6px;margin-top:10px">${S.kx && S.kx.canPrep ? `<button class="btn gold" id="kcExt" style="flex:1">📄 مستخلص جديد</button>` : ''}${M && canPay() ? `<button class="btn ghost" id="kcPay" style="flex:1">💵 ادفع</button><button class="btn ghost" id="kcAdv" style="flex:1">سلفة</button>` : ''}</div>`;
+  S.trRe = () => kCardSheet(code, kc, t);
   document.querySelectorAll('[data-kct]').forEach(b => b.onclick = () => kCardSheet(code, kc, b.dataset.kct));
   knLoad(code, kc, c.name).then(N => { const x = N.open.length + N.wait.length, tb = document.querySelector('[data-kct="n"]'); if (!tb || !$('#kcB')) return; if (x) tb.innerHTML = '⚠️ ملاحظات <b class="redd">' + x + '</b>'; if ($('#kcN')) { $('#kcN').className = ''; $('#kcN').innerHTML = knHtml(N); knWire(code, () => kCardSheet(code, kc, 'n')); } });
   document.querySelectorAll('[data-kx]').forEach(b => b.onclick = () => kExtSheet(b.dataset.kx, code));
@@ -7577,6 +7585,8 @@ async function kExtSheet(id, code, pre){
       <button class="btn ghost" id="kePdf" style="flex:1">📄 PDF</button><button class="btn ghost" id="keWa" style="flex:1">📲 واتساب</button></div>`);
   const st = async to => { const s = await qSave('kExtSt', {id: e.id, st: to}, 'مستخلص ' + e.no + ' ← ' + to); if (!s.ok) { toast(kErr(s)); return; } toast(s.queued ? QMSG : to + ' ✓'); kExtSheet(e.id, code); };
   const save = async body => { const s = await api('kExtSave', Object.assign({id: e.id}, body)); if (!s.ok) { toast(kErr(s)); return; } kExtSheet(e.id, code, s.ext); };
+  S.trRe = () => kCardSheet(code || (e.project || {}).code, e.code, 'x');
+  if (['مسودة', 'اتقدّم'].includes(e.st) && trOn()) $('#sheetBody').insertAdjacentHTML('beforeend', trBig('ext', e.id, 'مستخلص ' + e.no + ' · ' + e.contractor.name));
   const pcode = code || (e.project || {}).code, kn = () => knLoad(pcode, e.code, e.contractor.name).then(N => { if (!$('#keN')) return; $('#keN').className = ''; $('#keN').innerHTML = knHtml(N); knWire(pcode, kn); }); kn();
   if ($('#keSub')) $('#keSub').onclick = () => st('اتقدّم');
   if ($('#keApp')) $('#keApp').onclick = async () => { busy($('#keApp'), true); const go = await knAsk(pcode, e.code, e.contractor.name, 'تعتمد المستخلص'); if ($('#keApp')) busy($('#keApp'), false); if (go && confirmBox('تعتمد مستخلص ' + e.no + '؟')) st('اتعتمد'); };
@@ -7637,8 +7647,9 @@ async function ceDraw(code, sel, retOnly){
   box.innerHTML = `${d ? `<div class="card" style="padding:8px 10px"><b>المسودة الجاهزة (المنفذ × سعر العقد)</b><div class="row"><span style="flex:1">إجمالي المنفذ</span><b>${money(d.total)}</b></div><div class="row"><span style="flex:1">أعمال منفذة لم تُسجّل بمستخلص</span><b>${money(d.unbilled)}</b></div><button class="chip" id="ceDr" style="margin-top:6px">تفاصيل البنود ▾</button><div id="ceDrL" style="display:none">${d.lines.map(l => `<div class="row"><small style="flex:1">${esc(l.name)} · ${nf(l.done)} ${esc(l.unit)}</small><small>${nf(l.amount)}</small></div>`).join('')}</div></div>` : ''}
     <button class="btn gold" id="ceNew" style="margin-top:8px">➕ مستخلص اتقدّم للعميل</button>
     ${r.items.map(x => `<div class="irow"><div class="row"><b style="flex:1">مستخلص ${x.no}${x.fin ? ' (ختامي)' : ''}</b>${kPill(x.st)}</div><small class="muted">اتقدّم ${esc(x.sub)} · ${nf(x.amt)}${x.appr != null ? ' · اتعتمد ' + nf(x.appr) : ''}${x.paid ? ' · اتصرف ' + nf(x.paid) : ''}</small>
-      <div class="row" style="gap:6px;margin-top:6px"><button class="chip" data-ce="${esc(x.id)}">✏️ تحديث</button>${x.file ? `<a class="chip" href="${esc(x.file)}" target="_blank" rel="noopener">📎 النسخة</a>` : `<label class="chip" style="color:var(--bad)">📎 ارفع النسخة<input type="file" accept="application/pdf,image/*" data-cu="${esc(x.id)}" hidden></label>`}</div></div>`).join('')}`;
+      <div class="row" style="gap:6px;margin-top:6px"><button class="chip" data-ce="${esc(x.id)}">✏️ تحديث</button>${trB('ce', x.id, 'مستخلص العميل ' + x.no)}${x.file ? `<a class="chip" href="${esc(x.file)}" target="_blank" rel="noopener">📎 النسخة</a>` : `<label class="chip" style="color:var(--bad)">📎 ارفع النسخة<input type="file" accept="application/pdf,image/*" data-cu="${esc(x.id)}" hidden></label>`}</div></div>`).join('')}`;
   if ($('#ceDr')) $('#ceDr').onclick = () => { const l = $('#ceDrL'); l.style.display = l.style.display === 'none' ? '' : 'none'; };
+  S.trRe = () => $(sel) ? ceDraw(code, sel) : kxSheet(code);
   $('#ceNew').onclick = () => ceForm(code, null, d);
   box.querySelectorAll('[data-ce]').forEach(b => b.onclick = () => ceForm(code, r.items.find(x => x.id === b.dataset.ce)));
   box.querySelectorAll('[data-cu]').forEach(inp => inp.onchange = async () => { const f = inp.files[0]; if (!f) return; if (f.size > 6e6) { toast('الملف كبير'); return; }
@@ -8970,7 +8981,7 @@ function setHub(){
     {i: '🪶', n: 'وضع «موبايل ضعيف»', s: store.get('lite', 0) ? 'شغال' : 'مقفول', go: liteToggle},
     {i: '⚙️', n: 'الإعدادات العامة (كل الأرقام الافتراضية)', go: () => settingsSheet(), show: o}, {i: '🔔', n: 'لوحة الإشعارات (مين يجيله إيه والهدوء)', go: nPanel, show: o},
     {i: '📣', n: 'ابعت إشعار مني', go: nSendSheet, show: o}, {i: '👥', n: 'الفريق ولوحة الصلاحيات', go: teamSheet, show: isBoss()},
-    {i: '⏳', n: 'طلبات الموافقة والصلاحيات والانضمام', s: S.reqN ? String(S.reqN) : '', go: reqsSheet, show: o}, {i: '🩺', n: 'صحة النظام', s: dot, go: healthSheet, show: o},
+    {i: '⏳', n: 'طلبات الموافقة والصلاحيات والانضمام', s: S.reqN ? String(S.reqN) : '', go: reqsSheet, show: o}, {i: '🩺', n: 'صحة النظام', s: dot, go: healthSheet, show: o}, {i: '🗑️', n: 'سلة المسح (رجّع الممسوح لحد 30 يوم)', go: () => trashSheet(), show: o && !S.viewAs},
     {i: '🖨️', n: 'الطباعة والتوقيعات', go: () => printCfgSheet(), show: isBoss()}]);
 }
 function liteToggle(){ const v = store.get('lite', 0) ? 0 : 1; store.set('lite', v); document.body.classList.toggle('lite', !!v); toast(v ? 'وضع «موبايل ضعيف» اتفتح ✓ صور أصغر وحركة أقل' : 'رجع للوضع العادي ✓'); setHub(); }
@@ -9980,6 +9991,28 @@ setInterval(() => { const q = store.get('plGo', ''); if (!q || !S.user || !S.ses
 .pvt{position:absolute;right:4px;top:calc(62px + env(safe-area-inset-top));bottom:130px;width:46px;overflow-y:auto;background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.2);z-index:2;scrollbar-width:none;touch-action:pan-y}.pvt button{display:block;width:100%;padding:5px 0;text-align:center;border-radius:10px}.pvt button span{font-size:18px;line-height:1.1}.pvt button small{display:block;font-size:9.5px;color:#4B5563}.pvt button.on{background:#E8AA2E}.pvt button.on small{color:#1D2E4F}
 .pvf{background:#fff;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);touch-action:pan-x}.pvw{position:absolute;left:8px;right:56px;top:calc(62px + env(safe-area-inset-top));z-index:2;pointer-events:none}.pvw>div{pointer-events:auto}.pvold,.pvhint{background:#FFF7E0;border:1px solid #E8AA2E;border-radius:12px;padding:6px 10px;font-size:13px;margin-bottom:6px}.pvold{background:#FDEEEE;border-color:#E24B4A}.pvc{width:26px;height:26px;border-radius:50%;border:2px solid transparent}.pvc.on{border-color:#fff}
 .sxc{min-width:170px;background:#F3F6FA;border-radius:12px;padding:8px}.sxc.on{outline:2px solid var(--gold)}.sxk{background:#fff;border-radius:10px;padding:8px;margin-top:6px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.1);user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}.sxk small{display:block}.sxg{position:fixed;z-index:70;opacity:.92;pointer-events:none;transform:rotate(-2deg)}.sxr{user-select:none;-webkit-user-select:none;cursor:pointer}.wlb{width:calc(50% - 3px);background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center}.wlb img{display:block;width:100%;height:74px;object-fit:contain;pointer-events:none}`; document.head.appendChild(s); })();
+
+/* ================= 0.18.5: 🗑️ المسح وسلة المسح (المالك بس) ================= */
+const trOn = () => isOwner() && !S.viewAs;
+const trB = (k, id, l) => trOn() && id ? `<button class="more" data-trk="${esc(k)}" data-tri="${esc(id)}" data-trl="${esc(l)}" aria-label="امسح ${esc(l)}" style="color:var(--bad);padding:4px 6px">🗑️</button>` : '';
+const trBig = (k, id, l) => trOn() && id ? `<button class="btn ghost" data-trk="${esc(k)}" data-tri="${esc(id)}" data-trl="${esc(l)}" style="margin-top:8px;color:var(--bad)">🗑️ امسح</button>` : '';
+const trErr = r => r.error === 'trashNo' ? r.why : r.error === 'unknown' ? 'المسح لسه ما اتركّبش في جوجل (ملف Trash.gs)' : errMsg(r);
+async function trDel(b){
+  const k = b.dataset.trk, id = b.dataset.tri, l = b.dataset.trl, re = S.trRe; if (b.disabled) return;
+  if (!navigator.onLine) { toast('المسح محتاج نت'); return; }
+  if (!confirmBox('تمسح «' + l + '»؟\nهيفضل في سلة المسح 30 يوم وتقدر ترجّعه.')) return;
+  busy(b, true); const r = await api('trashDel', {kind: k, id}); if (b.isConnected) busy(b, false);
+  if (!r.ok) { if (r.error === 'trashNo') trWhy(l, r.why, re); else toast(trErr(r)); return; }
+  buzz(15); toast('اتمسح ✓ وموجود في السلة 30 يوم'); trFresh(); if (['L', 'C', 'S', 'E'].includes(k)) { delete (S.people || {})[k]; peopleSheet(k); } else if (re) re(); }
+function trWhy(l, why, re){ openSheet(`<h3>🔒 ما ينفعش يتمسح</h3><div class="card" style="padding:12px;line-height:1.9"><b>${esc(l)}</b><br>${esc(why)}</div><button class="btn ghost" id="twB" style="margin-top:10px">رجوع</button>`); $('#twB').onclick = () => re ? re() : closeSheet(); }
+function trFresh(){ boardSoon(); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-trk]'); if (!b) return; e.stopPropagation(); e.preventDefault(); trDel(b); }, true);
+async function trashSheet(kind){
+  openSheet('<h3>🗑️ سلة المسح</h3><div class="muted">بيحمّل…</div>'); const r = await api('trashList', {}); if (!$('#sheetBody h3') || !/سلة المسح/.test($('#sheetBody h3').textContent)) return; if (!r.ok) { $('#sheetBody').innerHTML = `<h3>🗑️ سلة المسح</h3><div class="sline" style="color:var(--bad)">${esc(trErr(r))}</div>`; return; }
+  const G = [...new Set(r.items.map(x => x.kindN))], draw = k => { const L = r.items.filter(x => !k || x.kindN === k); openSheet(`<h3>🗑️ سلة المسح (${r.items.length})</h3><p class="muted" style="font-size:12.5px;margin:0 0 8px">بيفضل هنا ${r.days} يوم وبعدها بيروح خالص. الترجيع بيرجّعه مكانه بنفس بياناته.</p>${G.length > 1 ? `<div class="chips" style="flex-wrap:wrap;margin-bottom:8px"><button class="chip ${k ? '' : 'on'}" data-tg5="">الكل</button>${G.map(g => `<button class="chip ${k === g ? 'on' : ''}" data-tg5="${esc(g)}">${esc(g)}</button>`).join('')}</div>` : ''}${L.map(x => `<div class="irow"><div class="row" style="gap:8px"><div style="flex:1;min-width:0"><b>${esc(x.label)}</b><br><small class="muted">${esc(x.kindN)}${x.proj ? ' · ' + esc(pName(x.proj)) : ''} · مسحه ${esc(x.by)} ${ago(x.at)}</small><br><small style="color:${x.left <= 5 ? 'var(--bad)' : 'var(--muted)'}">باقي ${x.left} يوم</small></div><button class="chip" data-trr="${esc(x.id)}">↩️ رجّعه</button></div></div>`).join('') || emptyBox('check', 'السلة فاضية')}`);
+    document.querySelectorAll('[data-tg5]').forEach(b => b.onclick = () => draw(b.dataset.tg5));
+    document.querySelectorAll('[data-trr]').forEach(b => b.onclick = async () => { if (b.disabled) return; const x = r.items.find(y => y.id === b.dataset.trr); busy(b, true); const q = await api('trashBack', {id: x.id}); if (b.isConnected) busy(b, false); if (!q.ok) { if (q.error === 'trashNo') trWhy(x.label, q.why, () => trashSheet(k)); else toast(trErr(q)); return; } toast('رجع مكانه ✓'); trFresh(); if (['L', 'C', 'S', 'E'].includes(x.kind)) delete (S.people || {})[x.kind]; trashSheet(k); }); };
+  draw(kind && G.includes(kind) ? kind : ''); }
 
 render();
 </script>
