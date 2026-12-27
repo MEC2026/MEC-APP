@@ -250,6 +250,8 @@ main.vin{animation:vin .22s ease-out}@keyframes vin{from{opacity:.4;transform:tr
 .lnk{color:var(--pri);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;font-weight:600}
 .syncl{font-size:11.5px;color:var(--muted);text-align:center;padding:3px 8px;background:#F6F8FB;border-bottom:1px solid var(--line)}
 body.lite *{animation:none!important;transition:none!important}body.lite img{image-rendering:auto}
+.btn:disabled{opacity:.5}
+.top .ttl b.long{font-size:13.5px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 </style>
 </head>
 <body>
@@ -307,8 +309,8 @@ body.lite *{animation:none!important;transition:none!important}body.lite img{ima
 <script>
 'use strict';
 /* ================= إعدادات ثابتة (مفيش أي سر هنا) ================= */
-const APP_VERSION = '0.18.0';
-const APP_NOTES = ["⚙️ زرار الإعدادات فوق: إشعاراتي و«ما يجيليش تاني»، ووضع «موبايل ضعيف»، وللمالك: كل الأرقام الافتراضية في شاشة واحدة، ولوحة الإشعارات، و«📣 ابعت إشعار»، وصحة النظام.", "🔐 لوحة صلاحيات كاملة لكل شخص: ✓ مسموح · ⏳ بموافقة المالك · ✗ ممنوع، و«👁 شوف التطبيق بعينه»، و«اطلب الصلاحية»، و«اطلب تنضم».", "🔔 مفيش إشعارات بعد 4 العصر غير للمالك (والمالك يغيّر الساعة)، والحاجات المش عاجلة بتتجمع في رسالة كل ساعتين.", "🔗 أي كلام بيشاور على حاجة بقى لينك (زي «عهدتي»)، ومربعات المشروع كلها بتفتح الحاجات الموجودة.", "☁️ طقس الموقع نفسه في صفحة المشروع · 🧱 المباني بسُمك الحيطة وبالمتر المكعب · «🏢 المبنى» بدل «الشقق» في الحصر.", "🖨️ طباعة اللي متفلتر في الشاشات · 📊 لوحة المالك: امبارح و7 أيام ومخصص، و▲▼ عن الفترة اللي فاتت، و⚠️ لو فيه موقع ما سجّلش."];
+const APP_VERSION = '0.18.2';
+const APP_NOTES = ["🔐 القفل: لو البصمة مش شغالة تفتح بالرقم السري من غير ما تخرج من الحساب. و⚙️ ← «📱 الموبايل ده» فيه وقف القفل وحجم الخط وتحميل البيانات واختبار الاتصال.", "🛡️ ⚙️ ← «صلاحيات الموبايل»: التطبيق بيستأذن بنفسه للمكان والكاميرا والمايك والإشعارات.", "📴 من غير نت: المقاولين والمستخلصات والخامات والحصر ولوحة المالك بيفتحوا بآخر نسخة نزلت.", "👷 «سجّل كمية» من كارت المقاول بقت تدخل في إنجاز المشروع ومستخلص العميل.", "📝 المقايسة بتقترح بند الشركة للبند المكتوب بالإيد، والجدول بينبّه لو بند بدأ قبل اللي قبله ما يخلص.", "🛒 مشروع «انتهى» بيفضل مختار في الطلب والشراء والمصروف، والمشتري اللي لسه ما وصلش بيفضل في «المفتوحة»."];
 const DEFAULT_EXEC = 'https://script.google.com/macros/s/AKfycbwnuGSvVmsDOeQhQP0NwERUdAPuGeKczGtzsM-vZa5JYeoLzLpGON8kRmPQ1vbO2OcnXQ/exec';
 const LS = 'mec.';
 
@@ -358,6 +360,7 @@ const store = {
 
 /* ================= حالة التطبيق ================= */
 const S = {
+  bootSess: !!store.get('session', ''),   // 0.18.2: وقت الفتح يتقاس من غير وقت الدخول
   user: store.get('user', null),
   session: store.get('session', ''),
   tab: 'home', project: null, taskTab: 'mine',
@@ -383,8 +386,8 @@ const execUrl = () => store.get('exec', DEFAULT_EXEC);
 const errMsg = r => (r && r.error === 'offline' ? offMsg() : ERR[(r && r.error) || 'server']) + (r && r.left ? ` (فاضل ${r.left} محاولات)` : '');
 function offMsg(){ const at = store.get('syncAt', 0);
   return at ? `مفيش نت، والشاشة دي ما نزلتش على الموبايل في آخر تحميل (${new Date(at).toLocaleString('ar-EG', {weekday: 'long', hour: 'numeric', minute: '2-digit'})}). هتنزل لوحدها أول ما يبقى فيه نت.`
-    : 'مفيش نت، والموبايل لسه ما نزّلش البيانات ولا مرة. افتح التطبيق مرة بالنت، ومن «الإعدادات» دوس «نزّل كل البيانات دلوقتي».'; }
-function toast(msg){ if (/✓/.test(msg) && typeof drDone === 'function') drDone(); const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
+    : 'مفيش نت، والموبايل لسه ما نزّلش البيانات ولا مرة. افتح التطبيق مرة بالنت، ومن ⚙️ ← «الموبايل ده» دوس «نزّل كل البيانات دلوقتي».'; }
+function toast(msg){ if (/✓|على الموبايل وه/.test(msg) && typeof drDone === 'function') drDone(); const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
 function soon(name){ toast(`«${name}» جاي في مرحلة جاية`); }
 const digits = s => String(s || '').replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 1632));
 async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join(''); }
@@ -393,7 +396,7 @@ async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextE
 // الحاجات التقيلة (النسخة الاحتياطية والتصدير) بتستنى لحد 3 دقايق، والباقي 25 ثانية
 const SLOW = {backupNow: 180000, exportTable: 180000, bundle: 180000};
 // 0.10.4: كل قراية بتتحفظ على الموبايل، ومن غير نت الشاشة بتفتح بآخر نسخة
-const READS = new Set(['siteBoard','siteLog','weekReport','ideas','me','projects','users','attDay','supplyDay','logs','notes','reports','people','workerAccount','wageHistory','attRequests','custodyLedger','custody','collectDues','supplyPending','items','projectAttendance','appPricing']);
+const READS = new Set(['siteBoard','siteLog','weekReport','ideas','me','projects','users','attDay','supplyDay','logs','notes','reports','people','workerAccount','wageHistory','attRequests','custodyLedger','custody','collectDues','supplyPending','items','projectAttendance','appPricing','kBoard','kCard','kExtGet','ceList','matNeed','dash','tkGet','expLog','itemCard','setGet','alerts']);
 function ckey(action, data){ const o = {}, today = ymd(new Date());
   Object.keys(data || {}).sort().forEach(k => { if (['action','session','device','qid','qat'].includes(k)) return; const v = data[k]; if (v === '' || v == null) return; if (k === 'date' && v === today) return; o[k] = v; });
   return action + '|' + JSON.stringify(o); }
@@ -423,6 +426,7 @@ async function apiNet(action, data = {}){
 /* سجل النشاط: بيتحفظ على الموبايل ويتبعت لجوجل أول ما النت يبقى متاح */
 function logAct(action, project){
   if (!S.user) return;
+  const lk = action + '|' + (project || ''); if (S.logK === lk && Date.now() - S.logT < 60000) return; S.logK = lk; S.logT = Date.now();   // 0.18.2: نفس السطر ما يتكررش
   const q = store.get('logq', []);
   q.push({action, project: project || '', at: new Date().toISOString()});
   store.set('logq', q.slice(-300));
@@ -509,6 +513,7 @@ function loginView(){
 function wireLogin(){
   if ($('#joinBtn')) $('#joinBtn').onclick = joinSheet;
   const go = async () => {
+    if ($('#lGo').disabled) return;
     const phone = digits($('#lPhone').value), pin = digits($('#lPin').value);
     if (!phone || !pin) { $('#lErr').textContent = 'اكتب رقم الموبايل والرقم السري'; return; }
     busy($('#lGo'), true); $('#lErr').textContent = '';
@@ -628,7 +633,7 @@ function shell(){
   return `
   <header class="top">
     <div class="avatar" id="meAv" style="cursor:pointer">${u.photo ? `<img src="${esc(u.photo)}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : esc(u.name.trim().charAt(0))}</div>
-    <div class="ttl"><b>${titleFor()}</b><small>${esc(dn(u))}</small></div>
+    <div class="ttl"><b class="${S.project && titleFor().length > 16 ? 'long' : ''}">${titleFor()}</b><small>${esc(dn(u))}</small></div>
     ${canMoney() ? `<button class="ibtn" id="eyeBtn" aria-label="إخفاء الأرقام">${ic(S.masked ? 'eyeoff' : 'eye')}</button>` : ''}
     <button class="ibtn" id="sunTop" aria-label="وضع الشمس" title="وضع الشمس">${ic(store.get('sun', false) ? 'sunOn' : 'sun')}</button>
     <button class="ibtn" id="searchBtn" aria-label="بحث">${ic('search')}</button>
@@ -647,7 +652,7 @@ function shell(){
 }
 const findProject = code => S.projects.find(x => x.code === code);
 function titleFor(){
-  if (S.project) { const p = findProject(S.project); return p ? esc(p.name) : 'المشروع'; }
+  if (S.project) { const p = findProject(S.project); return p ? esc(p.name.length > 34 && p.short ? p.short : p.name) : 'المشروع'; }
   return {home:'الرئيسية', projects:'المشاريع', tasks:'المهام', more:'المزيد'}[S.tab];
 }
 
@@ -743,8 +748,7 @@ function projectCard(p, asDiv, acts){
     <div class="head"><b>${esc(p.name)}</b>${acts || ''}<span class="pill ${STATUS_PILL[p.status] || 'p-info'}">${esc(p.status)}</span></div>
     <div class="meta">${meta}</div>
     <div class="facts" style="margin-top:10px">
-      <span class="pill" style="background:#F1F3F6;color:var(--muted)">الإنجاز: لسه</span>
-      <span class="pill" style="background:#F1F3F6;color:var(--muted)">المستخلص: لسه</span>
+      ${projPills(p)}
       ${p.start && !p.end ? `<span class="pill p-info">بدأ ${esc(fmtDate(p.start))}</span>` : ''}
     </div>
     ${timeBar(p)}
@@ -801,7 +805,7 @@ async function loadSecStat(code){
   S.secStat[code] = Object.assign({}, old, {at: Date.now()});
   const [r, sp] = await Promise.all([api('attDay', {project: code}), canRecord() || canPay() ? api('supplyDay', {project: code}) : Promise.resolve({ok: false})]);
   if (!r.ok) return;
-  S.secStat[code] = {at: Date.now(), att: r.rows.length ? 'done' : (r.workers.length ? 'todo' : '')};
+  S.secStat[code] = Object.assign({}, S.secStat[code], {at: Date.now(), att: r.rows.length ? 'done' : (r.workers.length ? 'todo' : '')});
   if (sp.ok) secFromSupply(code, sp);
   if (S.project === code && !$('#sheet').classList.contains('on')) render();
 }
@@ -842,7 +846,7 @@ function moreView(){
     ${isBoss() ? `<button class="mi" id="actLog">${ic('clock')}سجل النشاط</button>` : ''}
     ${isOwner() ? `<button class="mi" id="backups">${ic('cloud')}النسخ الاحتياطي</button><button class="mi" id="reports">${ic('alert')}البلاغات</button>` : ''}
     <button class="mi" id="sunBtn">${ic('eye')}وضع الشمس (خط أكبر وألوان أوضح)<span class="soon" style="background:${store.get('sun', false) ? 'var(--ok-bg);color:var(--ok)' : '#F1F3F6'}">${store.get('sun', false) ? 'شغال' : 'مقفول'}</span></button>
-    <button class="mi" id="settings">${ic('gear')}الإعدادات والاتصال</button>
+    <button class="mi" id="settings">${ic('gear')}الموبايل ده (القفل والخط والتحميل والاتصال)</button>
     <button class="mi" id="report">${ic('alert')}الإبلاغ عن مشكلة</button>
     <button class="mi" id="install">${ic('download')}حمّل تطبيق MEC</button>
     <button class="mi" id="logout" style="color:var(--bad)">${ic('logout')}تسجيل الخروج</button>
@@ -932,7 +936,7 @@ function openSheet(html){
   $('#sheetX').onclick = closeSheet; if (typeof drOffer === 'function') setTimeout(drOffer, 0);
   document.querySelectorAll('[data-kmq]').forEach(b => b.onclick = () => kamSheet({tab: b.dataset.kmq, proj: b.dataset.kmp || S.project || '', sup: '', mat: '', eq: '', trade: '', item: ''}));
 }
-function closeSheet(){ S.drLive = ''; $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); if (S.redraw) { S.redraw = false; const y = scrollY; render(); scrollTo(0, y); } }
+function closeSheet(){ S.drLive = ''; S.drSet = null; $('#sheet').classList.remove('on'); $('#scrim').classList.remove('on'); if (S.redraw) { S.redraw = false; const y = scrollY; render(); scrollTo(0, y); } }
 $('#scrim').onclick = closeSheet;
 
 function fabSheet(){
@@ -1042,8 +1046,8 @@ async function logSheet(){
   $('#logWho').onchange = async e => { $('#logList').textContent = 'بيحمّل…'; const o = e.target.selectedOptions[0]; const r = await api('logs', {user: e.target.value, alt: o ? o.dataset.alt || '' : '', limit: 200}); $('#logList').innerHTML = r.ok ? draw(r.items) : esc(errMsg(r)); };
 }
 
-function settingsSheet(){
-  openSheet(`<h3>الإعدادات والاتصال</h3>
+function phoneSheet(){
+  openSheet(`<h3>📱 الموبايل ده</h3>
     ${isOwner() ? `<label class="f">لينك جوجل (/exec)</label><input class="in" id="sExec" dir="ltr" value="${esc(execUrl())}">` : ''}
     <div class="err" id="sMsg" style="color:var(--muted)"></div>
     <div class="row" style="margin-top:6px"><button class="btn ghost" id="sTest">اختبار الاتصال</button>${isOwner() ? '<button class="btn pri" id="sSave">حفظ</button>' : ''}</div>
@@ -1288,7 +1292,7 @@ function personView(t, p){
 function personForm(t, p, force, preset){
   const P = PPL[t], v = k => esc(p && p[k] != null ? p[k] : (preset && preset[k] != null ? preset[k] : ''));
   const opt = (val, cur) => `<option ${val === cur ? 'selected' : ''}>${esc(val)}</option>`;
-  openSheet(`<h3>${p ? 'تعديل ' + esc(p.name) : P.one + ' جديد'}</h3>
+  openSheet(`<h3>${p ? 'تعديل ' + esc(p.name) : P.one + (t === 'E' ? ' جديدة' : ' جديد')}</h3>
     ${p ? `<p class="muted" style="margin:-6px 0 6px" dir="ltr">${esc(p.code)}</p>` : `<p class="muted" style="margin:-6px 0 6px;font-size:12.5px">الكود بيطلع لوحده${isBoss() ? '' : '، وهيفضل «مستني تأكيد» لحد ما المالك أو المدير يعتمد'}</p>`}
     ${photoField('xPhoto', p && p.photo)}
     <label class="f">الاسم *</label><input class="in" id="xName" value="${v('name')}">
@@ -1384,13 +1388,14 @@ async function getLocX(ms = 9000){
 }
 /* الدوال القديمة لسه بتاخد مكان أو null — ما بتوقفش الحضور ولا أي حفظ */
 async function getLoc(ms = 9000){
-  const r = await getLocX(ms);
+  if (S.locHot && Date.now() - S.locHot.at < 180000) return S.locHot.r;
+  const r = await Promise.race([getLocX(Math.min(ms, 6000)), new Promise(z => setTimeout(() => z({err: 'weak'}), 6500))]);   // 0.18.2: الحفظ ما يستناش المكان أكتر من 6 ثواني
   if (r.err) { S.locErr = r.err; if (r.err === 'denied') locDeniedHint(); return null; }
   S.locErr = ''; return r;
 }
 function locDeniedHint(){
   const d = ymd(new Date()); if (store.get('locHint', '') === d) return;
-  store.set('locHint', d); setTimeout(() => toast('المكان مقفول للتطبيق — الحفظ تم من غير مكان. افتح «مكان المشروع» عشان تعرف تفتحه إزاي'), 2800);
+  store.set('locHint', d); setTimeout(() => toast('المكان مقفول للتطبيق — الحفظ تم من غير مكان. افتحه من ⚙️ ← «🛡️ صلاحيات الموبايل»'), 2800);
 }
 const LOC_WHY = {
   denied: {t: 'الإذن بالمكان مقفول للتطبيق', d: 'الموبايل أو كروم رافض يدّي المكان للتطبيق. ده إعداد بيتعمل مرة واحدة.'},
@@ -1535,7 +1540,7 @@ async function attendanceSheet(code, date){
       if (!x.ok && x.error === 'net') { const q = store.get('attq', []); q.push(body); store.set('attq', q); qCount(); toast('مفيش نت: اليوميات اتحفظت على الموبايل وهتتبعت لوحدها'); closeSheet(); return; }
       if (!x.ok) { $('#atErr').textContent = errMsg(x); $('#atSave').textContent = 'سجّل اليوميات'; return; }
       const msg = [x.saved ? `اتسجل ${x.saved}` : '', x.requests ? `${x.requests} طلب تعديل اتبعت` : '', x.locked ? `${x.locked} متأكدة قبل كده ما اتغيرتش` : '', x.state === 'مبدئي' && x.saved ? 'مبدئي لحد ما يتأكد' : ''].filter(Boolean).join(' · ') || 'مفيش تغيير';
-      if (r.date === ymd(new Date()) && x.saved) { S.secStat = S.secStat || {}; S.secStat[code] = {at: Date.now(), att: 'done'}; S.quickAt = 0; S.redraw = true; }
+      if (r.date === ymd(new Date()) && x.saved) { S.secStat = S.secStat || {}; S.secStat[code] = Object.assign({}, S.secStat[code], {at: Date.now(), att: 'done'}); S.quickAt = 0; S.redraw = true; }
       toast(msg + ' ✓'); if (x.warnings && x.warnings.length) setTimeout(() => toast(x.warnings[0]), 2700);
       attendanceSheet(code, r.date);
     };
@@ -1572,7 +1577,7 @@ async function qSave(action, body, label){
   if (!ok) return {ok: false, error: 'full'};
   qCount(); return {ok: true, queued: true, qid: body.qid};
 }
-const NOLIST = 'القايمة ما نزلتش على الموبايل قبل ما النت يقع. ضيف جديد من هنا، أو من «الإعدادات» دوس «نزّل كل البيانات» أول ما النت يرجع.';
+const NOLIST = 'القايمة ما نزلتش على الموبايل قبل ما النت يقع. ضيف جديد من هنا، أو من ⚙️ ← «الموبايل ده» دوس «نزّل كل البيانات» أول ما النت يرجع.';
 const QMSG = 'مفيش نت: اتحفظ على الموبايل وهيتبعت لوحده أول ما النت يرجع ⏳';
 // إيصال مؤقت للدفع من غير نت: الرقم الرسمي (P-…) بييجي لما يتبعت
 function tempReceipt(x){
@@ -1660,6 +1665,7 @@ async function syncAll(force, prog){
         .slice(0, 60).forEach(w => more.push({action: 'workerAccount', code: w.code})); });
     for (let i = 0; i < more.length && !stop; i += 20) { if (!navigator.onLine) break; await sendB(more.slice(i, i + 20)); }
     if (!stop) { store.set('syncAt', Date.now()); store.set('syncN', n); store.set('syncFail', fail); }
+    if (!stop) await syncExtra(force);
     offBar(); return n;
   } finally { syncing = false; }
 }
@@ -2512,6 +2518,7 @@ async function deliveryForm(code, date, preset){
         if (U_SIZE[f.unit]) del.size = numIn(f.size);
       }
       if (canPay()) { del.price = numIn(f.price); del.priceOn = f.priceOn; }
+      const mm = mirMiss(f); if (mm.length && !confirmBox('لسه ما علّمتش على نقط استلام لازمة 🔴:\n• ' + mm.slice(0, 5).join('\n• ') + '\n\nتسجّل التوريدة من غيرها؟')) { $('#dlErr').textContent = 'علّم ✓ أو ✗ على النقط 🔴 في «استلام الخامة»'; return; }
       busy($('#dlSave'), true);
       const loc = await getLoc();
       const body = {project: code, date, del, loc, at: new Date().toISOString(), recv: f.recv || ''};
@@ -2523,7 +2530,7 @@ async function deliveryForm(code, date, preset){
         toast('مفيش نت: التوريدة اتحفظت على الموبايل وهتتبعت أول ما النت يرجع 📶'); closeSheet(); S.redraw = true; return; }
       if (!x.ok) { $('#dlErr').textContent = errMsg(x) + (x.plate ? ` (${x.plate})` : ''); return; }
       S.supDay = null; toast('اتسجلت التوريدة ✓' + (x.state === 'مبدئي' ? ' (مبدئي)' : ''));
-      if (S.secStat) delete S.secStat[code]; S.quickAt = 0; S.redraw = true;
+      if (S.secStat && S.secStat[code]) S.secStat[code].at = 0; S.quickAt = 0; S.redraw = true;
       (x.warnings || []).forEach((w, i) => setTimeout(() => toast(w), 2600 * (i + 1)));
       if (!del.bon && x.id) return askBon(x.id, () => supplySheet(code, date));
       supplySheet(code, date);
@@ -2655,9 +2662,9 @@ async function eqSheet(code, date){
         toast('مفيش نت: الساعات اتحفظت على الموبايل وهتتبعت أول ما النت يرجع 📶'); closeSheet(); return; }
       if (!x.ok) { $('#eqErr').textContent = errMsg(x); return; }
       toast(`اتسجل ${x.saved} ✓` + (x.state === 'مبدئي' ? ' (مبدئي)' : '') + (x.locked ? ` · ${x.locked} متأكدة ما اتغيرتش` : ''));
-      if (S.secStat) delete S.secStat[code]; S.quickAt = 0; S.redraw = true; eqSheet(code, r.date); };
+      if (S.secStat && S.secStat[code]) S.secStat[code].at = 0; S.quickAt = 0; S.redraw = true; eqSheet(code, r.date); };
   };
-  const reopen = () => { openSheet(`<h3>المعدات · ${esc(p.short || p.name)}</h3><div id="eqBody"></div>`); draw(); };
+  const reopen = () => { openSheet(`<h3>المعدات · ${esc(p.short || p.name)}</h3><div class="sline">🗓️ ${r.date === r.today ? 'النهارده' : 'يوم'} ${esc(r.date)}</div><div id="eqBody"></div>`); draw(); };
   draw();
 }
 /* «اللودر 6 ساعات، الخلاطة يوم» */
@@ -2717,7 +2724,7 @@ async function sunHint(){
 
 /* ---------- تنبيه بخط كبير ---------- */
 function bigNote(){
-  const n = (S.notes || []).find(x => !x.read && ['تذكير','احتياج'].includes(x.type) && x.id !== store.get('bigSeen', ''));
+  const n = (S.notes || []).find(x => !x.read && ['تذكير','احتياج'].includes(x.type) && x.id !== store.get('bigSeen', '') && x.at && ymd(new Date(x.at)) === ymd(new Date()) && !(x.type === 'تذكير' && (findProject(x.ref) || {}).status === 'انتهى'));   // 0.18.2: تذكير النهارده بس
   if (!n || $('.big')) return;
   document.body.insertAdjacentHTML('beforeend', `<div class="big" id="bigN"><div>${ic(n.type === 'تذكير' ? 'clock' : 'wallet')}<b>${esc(n.text)}</b>
     <button class="btn gold" id="bigGo">${n.type === 'تذكير' ? 'سجّل اليوميات دلوقتي' : 'افتح المستحقات'}</button><button class="btn ghost" id="bigX" style="margin-top:8px">بعدين</button></div></div>`);
@@ -2732,7 +2739,7 @@ const voiceOK = () => !!SR;
 const micBtn = id => voiceOK() ? `<button class="mic" data-mic="${id}" aria-label="اتكلم">${ic('mic')}</button>` : '';
 function listen(onText, onEnd){
   const r = new SR(); r.lang = 'ar-EG'; r.interimResults = false; r.maxAlternatives = 1;
-  r.onresult = e => onText(e.results[0][0].transcript); r.onerror = e => { toast(e.error === 'not-allowed' ? 'اسمح للتطبيق يستخدم المايك' : 'ما سمعتش كويس، جرّب تاني'); };
+  r.onresult = e => onText(e.results[0][0].transcript); r.onerror = e => { if (e.error === 'not-allowed' && !$('#sheet').classList.contains('on')) { devPermSheet('mic'); return; } toast(e.error === 'not-allowed' ? 'المايك مقفول. افتحه من ⚙️ ← «🛡️ صلاحيات الموبايل»' : 'ما سمعتش كويس، جرّب تاني'); };
   r.onend = () => onEnd && onEnd(); r.start(); return r;
 }
 function wireMics(root){ (root || document).querySelectorAll('[data-mic]').forEach(b => b.onclick = () => { b.classList.add('on');
@@ -2864,7 +2871,7 @@ function wireShell(){
   if ($('#setBtn')) $('#setBtn').onclick = setHub; if ($('#vaEnd')) $('#vaEnd').onclick = viewAsEnd; if ($('#syQ')) $('#syQ').onclick = queueSheet;
   document.querySelectorAll('[data-psx]').forEach(b => b.onclick = () => projSetSheet(b.dataset.psx));
   if (S.project && typeof siteWxLoad === 'function') { const p0 = findProject(S.project); if (p0) siteWxLoad(p0); }
-  if (!S.o18 && S.user && !S.viewAs) { S.o18 = 1; if (!store.get('bootMs', 0) || Math.random() < 0.2) store.set('bootMs', Math.round(performance.now()));
+  if (!S.o18 && S.user && !S.viewAs) { S.o18 = 1; if (S.bootSess && performance.now() < 90000) store.set('bootMs2', Math.round(performance.now()));
     if (navigator.onLine) { api('setGet', {}).then(r => { if (r.ok) store.set('appSet', r.vals); });
       if (isOwner()) { reqCount().then(() => { if (S.reqN && S.tab === 'home') render(); }); api('health', {}).then(r => { if (r.ok) { S.health = r; if (r.worst !== 'ok' && $('#setBtn')) render(); } }); } } }
   $('#searchBtn').onclick = () => gSearchSheet();
@@ -2898,11 +2905,11 @@ function wireShell(){
   if (id('editProj')) id('editProj').onclick = () => projectForm(S.project);
   if (id('openLog')) id('openLog').onclick = logSheet;
   if (id('team')) id('team').onclick = teamSheet;
-  if (id('settings')) id('settings').onclick = settingsSheet;
+  if (id('settings')) id('settings').onclick = phoneSheet;
   if (id('actLog')) id('actLog').onclick = logSheet;
   if (id('report')) id('report').onclick = reportSheet;
   if (id('install')) id('install').onclick = () => { if (isStandalone()) toast('التطبيق متثبت عندك بالفعل ✓'); else { store.set('skipInstall', false); render(); } };
-  if (id('logout')) id('logout').onclick = () => { api('logout'); signOut(); };
+  if (id('logout')) id('logout').onclick = () => { if (!confirmBox('تخرج من الحساب؟ هتحتاج الرقم السري عشان تدخل تاني.' + (S.qn ? `\nفيه ${S.qn} تسجيل لسه مستني النت.` : ''))) return; api('logout'); signOut(); };
   if (id('items')) id('items').onclick = itemsSheet;
   if (id('myAcc')) id('myAcc').onclick = myAccountSheet;
   if (id('meAv')) id('meAv').onclick = myAccountSheet;
@@ -2943,7 +2950,7 @@ function wireShell(){
 const KT = {del: 'الرمل والسن', core: 'الأسمنت والحديد', eq: 'المعدات', att: 'العمالة', prod: 'الإنتاجية', track: '📈 المتابعة'};
 const KC = {del: '#E08A2E', core: '#8A6D3B', eq: '#C99A00', att: '#2E9E6B', prod: '#7B61C9', money: '#3B7DD8', track: '#3B7DD8'};
 // نوع الخامة زي التقرير: رمل وسن بالنقلة، والأسمنت والحديد والطوب والباقي
-const mKind = x => { const n = normN(x.mat); return /حديد/.test(n) ? 'steel' : /اسمنت/.test(n) ? 'cement' : /طوب/.test(n) ? 'brick' : x.unit === 'نقلة' ? 'agg' : 'other'; };
+const mKind = x => { const n = normN(x.mat); return /حديد/.test(n) ? 'steel' : /اسمنت/.test(n) ? 'cement' : /طوب/.test(n) ? 'brick' : x.unit === 'نقلة' || (/(^|\s)(ال)?(رمل|سن|زلط|تربه|ردم|دقشوم)(\s|$)/.test(n) && /م\s?[3٣³]|مكعب/.test(x.unit || '')) ? 'agg' : 'other'; };
 const mDiam = m => { const z = digits(String(m || '')).match(/(\d{1,2})/); const v = z ? Number(z[1]) : 0; return v >= 6 && v <= 40 ? v : 0; };
 const steelT = x => x.unit === 'طن' ? Number(x.count) || 0 : (x.total !== '' && x.total != null && x.sizeUnit === 'كجم' ? (Number(x.total) || 0) / 1000 : 0);
 const cemT = x => x.unit === 'طن' ? Number(x.count) || 0 : x.unit === 'شيكارة' ? (x.total !== '' && x.total != null ? Number(x.total) / 1000 : (Number(x.count) || 0) * 0.05) : 0;
@@ -3282,7 +3289,7 @@ function lifeCard(p){
   const bags = del.filter(x => mKind(x) === 'cement').reduce((s, x) => s + (x.unit === 'شيكارة' ? Number(x.count) || 0 : 0), 0), stT = del.filter(x => mKind(x) === 'steel').reduce((s, x) => s + steelT(x), 0);
   return `<button class="card life" id="lifeBtn" style="display:block;width:100%;text-align:start;margin-top:10px">
     <div class="row" style="gap:8px"><b style="flex:1">📊 من أول المشروع</b><small class="muted">كام جالي؟ ›</small></div>
-    <div class="lifeg">${g.map(m => `<div><small>${esc(m.mat)}</small><b>${n1(m.trips || m.count, 0)}<span> نقلة</span></b>${m.total ? `<small>${n1(m.total)} م³</small>` : ''}</div>`).join('')}
+    <div class="lifeg">${g.map(m => `<div><small>${esc(m.mat)}</small><b>${n1(m.trips || m.count, m.unit === 'نقلة' ? 0 : 1)}<span> ${esc(m.unit)}</span></b>${m.total ? `<small>${n1(m.total)} م³</small>` : ''}</div>`).join('')}
       ${bags ? `<div><small>أسمنت</small><b>${n1(bags, 0)}<span> شيكارة</span></b></div>` : ''}${stT ? `<div><small>حديد</small><b>${n1(stT, 1)}<span> طن</span></b></div>` : ''}
       ${wd ? `<div><small>اليوميات</small><b>${n1(wd, 0)}</b></div>` : ''}${eqd ? `<div><small>أيام المعدات</small><b>${n1(eqd, 0)}</b></div>` : ''}</div></button>`;
 }
@@ -3313,7 +3320,7 @@ async function outputForm(code, date, att){
   S.drOpenNext = {f: 'out', a: [code]};
   const p = findProject(code);
   if (!S.items) { const r = await api('items'); if (r.ok) { S.items = r; store.set('items', r); } else S.items = store.get('items', null); }
-  const items = (S.items && S.items.items || []).filter(x => x.active !== false && x.active !== 'لأ');
+  const items = (S.items && S.items.items || []).filter(x => x.active !== false && x.active !== 'لأ'); if (typeof siteOK !== 'function' || siteOK()) await board(false);
   const D = await siteAll(false), recent = D ? [...new Map(D.out.filter(o => o.proj === code).reverse().map(o => [outKey(o), o])).values()].slice(0, 6) : [];
   const present = (att || []).filter(x => x.st && x.st !== 'غياب');
   const f = {item: '', name: '', unit: 'م2', qty: '', workers: [], wd: '', note: '', done: false, kc: '', kb: true};
@@ -3325,6 +3332,7 @@ async function outputForm(code, date, att){
     openSheet(`<h3>📐 إنجاز · ${esc(p ? (p.short || p.name) : code)} <small class="muted" style="font-weight:400">${esc(dshort(date))}</small></h3>
       ${recent.length ? `<div class="chips" style="margin-bottom:6px">${recent.map(o => `<button class="chip ${outKey(o) === (f.item || 'N:' + normN(f.name)) ? 'on' : ''}" data-or="${esc(outKey(o))}">${esc(o.name)}</button>`).join('')}</div>` : ''}
       <label class="f">البند *</label><div class="row" style="gap:6px"><input class="in" id="ofN" value="${esc(f.name)}" placeholder="محارة، سيراميك أرضيات، دهان…">${micBtn('ofN')}</div>
+      ${!f.name && bItems(code).length ? `<div class="chips" style="flex-wrap:wrap;margin-top:6px"><small class="muted" style="align-self:center">من المقايسة:</small>${bItems(code).filter(x => itemSt(code, x) !== 'خلص').slice(0, 8).map(x => `<button class="chip" data-obq="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>` : ''}
       ${f.item ? `<small class="muted">من بنود الشركة <span dir="ltr">${esc(f.item)}</span> · <button class="more" id="ofFree" style="color:var(--pri)">مش هو</button></small>` : ''}
       <div id="ofSug">${sug.map(x => `<button class="li" data-it="${esc(x.code)}" style="padding:8px 12px"><span class="t"><b>${esc(x.name)}</b><small>${esc(x.code)} · ${esc(x.unit)}</small></span></button>`).join('')}</div>
       <div class="row" style="gap:8px"><div style="flex:1"><label class="f">الكمية *</label><input class="in" id="ofQ" inputmode="decimal" dir="ltr" value="${esc(f.qty)}"></div>
@@ -3347,6 +3355,7 @@ async function outputForm(code, date, att){
     const wireIt = () => document.querySelectorAll('[data-it]').forEach(b => b.onclick = () => { sync(); const x = items.find(y => y.code === b.dataset.it); if (x) { f.item = x.code; f.name = x.name; f.unit = UN.includes(x.unit) ? x.unit : f.unit; } draw(); });
     wireIt();
     document.querySelectorAll('[data-or]').forEach(b => b.onclick = () => { sync(); const o = recent.find(z => outKey(z) === b.dataset.or); if (o) { f.item = o.item || ''; f.name = o.name; f.unit = o.unit; if (!f.workers.length && o.workers) f.workers = o.workers.filter(c => present.some(x => x.code === c)); } draw(); });
+    document.querySelectorAll('[data-obq]').forEach(b => b.onclick = () => { sync(); const x = bItems(code).find(y => y.id === b.dataset.obq); if (x) { f.item = x.item || ''; f.name = x.name; f.unit = x.unit || f.unit; if (f.unit && !UN.includes(f.unit)) UN.push(f.unit); } draw(); });
     if ($('#ofFree')) $('#ofFree').onclick = () => { sync(); f.item = ''; draw(); };
     document.querySelectorAll('[data-okc]').forEach(b => b.onclick = () => { sync(); f.kc = b.dataset.okc; draw(); });
     if ($('#ofKb')) $('#ofKb').onchange = e => { f.kb = e.target.checked; };
@@ -4862,7 +4871,7 @@ const daysB = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T1
 const fPill = st => `<span class="pill ${/مقبول$|مقفول|وافق|اتنفذ|جاهز|خلص/.test(st) ? 'p-ok' : /مرفوض|اترفض|متأخر|ناقص/.test(st) ? 'p-bad' : /بملاحظات|مفتوح|اتبعت|شغال/.test(st) ? 'p-warn' : 'p-info'}">${esc(st)}</span>`;
 
 (function(){ const s = document.createElement('style'); s.textContent = `
-.shd{background:var(--navy);color:#fff;border-radius:14px 14px 0 0;padding:10px 12px;font-weight:700}.shd small{display:block;font-weight:400;opacity:.85;font-size:12px}
+.shd{background:var(--navy);color:#fff;border-radius:14px 14px 0 0;padding:10px 12px;padding-left:54px;font-weight:700}.shd small{display:block;font-weight:400;opacity:.85;font-size:12px}
 .sbd{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:10px;margin-bottom:10px}
 .sr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #EEF1F4}.sr:last-child{border-bottom:0}
 .gr{display:grid;grid-template-columns:96px 1fr;gap:6px;align-items:center;margin:6px 0;font-size:12.5px}
@@ -4882,7 +4891,7 @@ const fPill = st => `<span class="pill ${/مقبول$|مقفول|وافق|اتن
 /* ---------- البيانات ---------- */
 async function board(fresh){
   if (!S.board) { const c = await cacheGet('siteBoard', {}); if (c && c.r && c.r.ok) S.board = Object.assign({}, c.r, {at: c.at}); }
-  if (navigator.onLine && (fresh || !S.board || Date.now() - (S.board.at || 0) > 90000)) { const r = await api('siteBoard'); if (r.ok && !r.offline) S.board = Object.assign({}, r, {at: Date.now()}); }
+  if (navigator.onLine && (fresh || !S.board || Date.now() - (S.board.at || 0) > 90000)) { const r = await api('siteBoard'); if (r.ok && !r.offline) { S.board = Object.assign({}, r, {at: Date.now()}); S.boardErr = null; } else if (!r.ok) S.boardErr = r; else if (!S.board) S.board = Object.assign({}, r, {at: r.cachedAt}); }
   return S.board;
 }
 const B = () => S.board || {items: [], seq: [], lib: [], forms: [], zones: [], proj: {}, hol: [], methods: {}};
@@ -4914,7 +4923,7 @@ function siteCard(p){
   const late = ev ? ev.late : 0, nNcr = bForms(p.code, 'NCR').filter(x => x.st !== 'مقفول').length, nBlk = bForms(p.code, 'BLK').filter(x => x.st !== 'مقفول').length;
   const b = (id, t, show) => show ? `<button class="chip" data-site="${id}" data-sp="${esc(p.code)}">${t}</button>` : '';
   return `<div class="card" style="margin-top:10px"><div class="row" style="gap:8px;align-items:center"><b style="flex:1">🗓️ الجدول والمتابعة</b>
-    ${its.length ? `<small class="muted">${its.length} بند${ev && ev.spi != null ? ` · SPI ${ev.spi}` : ''}${late ? ` · <span class="redd">${late} متأخر</span>` : ''}</small>` : `<small class="muted">لسه مفيش مقايسة</small>`}</div>
+    ${its.length ? `<small class="muted">${its.length} بند${ev && ev.spi != null ? ` · SPI ${ev.spi}` : ''}${late ? ` · <span class="redd">${late} متأخر</span>` : ''}</small>` : !S.board && S.boardErr ? `<small class="redd">ما اتحمّلش</small>` : `<small class="muted">لسه مفيش مقايسة</small>`}</div>${boardErrRow(p.code)}
     <div class="chips" style="flex-wrap:wrap;margin-top:8px">${b('sch', '🗓️ الجدول الزمني', p.type !== 'صيانة وترميم')}${b('boq', '📝 المقايسة', true)}${b('rdy', `✅ جاهز يبدأ؟${nBlk ? ` <small class="redd">${nBlk}</small>` : ''}`, o)}
       ${b('zon', `🏁 الاستلام بالمناطق${nNcr ? ` <small class="redd">${nNcr}</small>` : ''}`, o)}${b('co', '🔁 أوامر التغيير', role() !== 'supervisor2')}${b('kx', '👷 المقاولين والمستخلصات', !['supervisor2', 'contractor'].includes(role()))}${b('reg', '📋 نماذج الجودة', o)}${b('night', '🌙 خطة بكرة', o)}</div>${typeof p12Card === 'function' ? p12Card(p) : ''}</div>`;
 }
@@ -4951,12 +4960,15 @@ async function boqSheet(code){
           <input class="in" data-bu="${i}" value="${esc(x.unit)}" placeholder="الوحدة" style="flex:0 1 80px" ${ed ? '' : 'disabled'}>
           ${money ? `<input class="in" data-bp="${i}" inputmode="decimal" dir="ltr" value="${esc(x.price === undefined ? '' : x.price)}" placeholder="سعر الوحدة" style="flex:1 1 100px" ${ed ? '' : 'disabled'}>` : ''}
           <input class="in" data-bd="${i}" inputmode="numeric" dir="ltr" value="${esc(x.dur)}" placeholder="المدة (يوم)" style="flex:1 1 90px" ${ed ? '' : 'disabled'}></div>
+        ${money && x.co && !(Number(x.price) > 0) ? `<div class="sline" style="color:var(--warn)">🟠 جاي من أمر تغيير ومن غير سعر. اكتب سعر الوحدة عشان يدخل مستخلص العميل</div>` : ''}<div data-bsg="${i}">${ed ? boqSugHtml(code, x, i, C) : ''}</div>
         ${tileQ(x) ? `<div style="margin-top:6px;font-size:12.5px"><b>طريقة التركيب${x.method ? '' : ' <span class="redd">(لازم تختار)</span>'}:</b><div class="chips" style="flex-wrap:wrap;margin-top:4px">${methods(x).map(m => `<button class="chip ${x.method === m ? 'on' : ''}" data-bm="${i}" data-m="${esc(m)}" ${ed ? '' : 'disabled'}>${esc(m)}</button>`).join('')}</div></div>` : ''}
         ${x.start ? `<div class="sline">🗓️ ${dd(x.start)} ← ${dd(x.end)}${x.bs && (x.bs !== x.start || x.be !== x.end) ? ` · المعتمد ${dd(x.bs)} ← ${dd(x.be)}` : ''}</div>` : ''}</div>`).join('') || emptyBox('doc', 'لسه مفيش بنود. ضيف أول بند من بنود الشركة')}
       ${ed ? `<button class="btn ghost" id="bqAdd">${ic('plus')} بند</button><div class="err" id="bqE"></div><button class="btn gold" id="bqGo" style="margin-top:8px">احفظ واعمل الجدول</button>` : ''}`);
-    const sync = () => { document.querySelectorAll('[data-bn]').forEach(i => { const x = L[i.dataset.bn]; if (x.name !== i.value) { x.name = i.value; const c = C.find(y => y.name === i.value); if (c) { x.item = c.code; x.unit = x.unit || c.unit; } } });
+    const sync = () => { document.querySelectorAll('[data-bn]').forEach(i => { const x = L[i.dataset.bn]; if (x.name !== i.value) { x.name = i.value; const c = C.find(y => y.name === i.value); if (c) { x.item = c.code; x.unit = x.unit || c.unit; } else if (x.item) x.item = ''; } });
       [['bq', 'qty'], ['bu', 'unit'], ['bp', 'price'], ['bd', 'dur']].forEach(([a, k]) => document.querySelectorAll(`[data-${a}]`).forEach(i => { L[i.dataset[a]][k] = i.value; })); };
     document.querySelectorAll('input[data-bn],input[data-bq],input[data-bu],input[data-bp],input[data-bd]').forEach(i => i.oninput = () => { dirty = true; });
+    const sugW = () => document.querySelectorAll('[data-bsi]').forEach(b => b.onclick = () => { sync(); const x = L[b.dataset.bsi], c = C.find(y => y.code === b.dataset.c); if (c) { x.item = c.code; x.name = c.name; x.unit = x.unit || c.unit; dirty = true; } draw(); });
+    sugW(); document.querySelectorAll('input[data-bn]').forEach(i => i.addEventListener('input', () => { sync(); const x = L[i.dataset.bn], el = document.querySelector(`[data-bsg="${i.dataset.bn}"]`); if (el) { el.innerHTML = boqSugHtml(code, x, i.dataset.bn, C); sugW(); } }));
     document.querySelectorAll('[data-bx]').forEach(b => b.onclick = async () => { sync(); const x = L[b.dataset.bx];
       if (x.id && !confirm('تشيل «' + x.name + '» من المقايسة؟')) return; L.splice(Number(b.dataset.bx), 1);
       if (x.id) { const r = await siteSave('delBoq', {id: x.id}, 'شيل بند ' + x.name); if (r.ok && r.items && S.board) S.board.items = S.board.items.filter(y => y.proj !== code).concat(r.items); } draw(); });
@@ -4968,7 +4980,7 @@ async function boqSheet(code){
       if (!items.length) { $('#bqE').textContent = 'ضيف بند واحد على الأقل'; return; }
       busy($('#bqGo'), true); const r = await siteSave('saveBoq', {project: code, items}, 'المقايسة · ' + (p.short || p.name)); busy($('#bqGo'), false);
       if (!r.ok) return; if (r.items && S.board) S.board.items = S.board.items.filter(y => y.proj !== code).concat(r.items);
-      toast(r.queued ? QMSG : 'اتحفظت والجدول اتعمل ✓'); dirty = false; if (!r.queued) schedSheet(code); else closeSheet(); };
+      toast(r.queued ? QMSG : 'اتحفظت والجدول اتعمل ✓'); dirty = false; S.redraw = true; if (!r.queued) schedSheet(code); else closeSheet(); };
   };
   draw();
 }
@@ -4986,7 +4998,7 @@ async function schedSheet(code, view){
   const wk = Math.max(1, Math.ceil((daysB(s0, t) + 1) / 7)), wkN = Math.max(1, Math.ceil((daysB(s0, e0) + 1) / 7)), lateD = ev && ev.endNow && ev.endPlan ? daysB(ev.endPlan, ev.endNow) : 0;
   const body = {g: ganttV, a: agendaV, w: gridV, c: colsV}[v](code, its, s0, e0);
   $('#schBody').innerHTML = `<div class="shd">الجدول الزمني · ${esc(p.short || p.name || code)}<small>كما في ${esc(dd(t))} · الأسبوع ${Math.min(wk, wkN)} من ${wkN}${lateD > 0 ? ` · متأخرين ${lateD} أيام` : lateD < 0 ? ` · قدام ${-lateD} أيام` : ''}${ev && ev.bno ? ` · خطة ${ev.bno}` : ' · لسه ما اتعتمدتش'}</small></div>
-    <div class="sbd"><div class="tabs" style="margin-bottom:8px">${SV.map(([k, n]) => `<button class="tab ${v === k ? 'on' : ''}" data-sv="${k}">${n}</button>`).join('')}</div><div id="schV">${body}</div></div>
+    <div class="sbd"><div class="tabs" style="margin-bottom:8px">${SV.map(([k, n]) => `<button class="tab ${v === k ? 'on' : ''}" data-sv="${k}">${n}</button>`).join('')}</div>${seqWarnHtml(code)}<div id="schV">${body}</div></div>
     <div class="row" style="gap:6px;flex-wrap:wrap">${boqEdit(p) ? `<button class="btn ghost" data-site="boq" data-sp="${esc(code)}" style="flex:1">📝 المقايسة</button>` : ''}
       ${boqEdit(p) && (!ev || !ev.bno || isOwner()) ? `<button class="btn ghost" id="schBase" style="flex:1">${ev && ev.bno ? '🔁 إعادة اعتماد' : '✔️ اعتماد الخطة'}</button>` : ''}
       <button class="btn ghost" id="schPdf" style="flex:1">📄 PDF</button></div>`;
@@ -5237,8 +5249,8 @@ async function zonesSheet(code, tab){
         <div class="sline">اختار منطقة ودوس على مكانها في البلان · أخضر اتستلم · أحمر فيه ملاحظات · برتقاني اتفحص</div>`
       : `<div class="empty">${ic('camera')}<div>ارفع صورة البلان أو المسقط، وعلّم المناطق بصباعك</div></div>`)
       + `<label class="btn ghost" style="margin-top:8px;display:flex;justify-content:center;gap:8px">${ic('camera')} ${plan ? 'غيّر صورة البلان' : 'ارفع صورة البلان'}<input type="file" id="znImg" accept="image/*" hidden></label>`
-    : `${ZS.map(s => `<div class="card" style="padding:10px;margin-bottom:8px;border-inline-start:4px solid ${pin(s)}"><div class="sr" style="padding:0"><b>${esc(s.z.name)}</b>${s.ok ? fPill('اتستلم') : s.nc.length ? `<span class="pill p-bad">${s.pts || s.nc.length} نقط مطابقة</span>` : s.irs.length ? fPill('اتفحص') : '<span class="pill p-info">لسه</span>'}</div>
-        ${s.nc.length ? `<details style="font-size:13px;margin-top:4px"><summary style="color:var(--pri)">اعرضهم</summary>${s.nc.map(n => `<div style="padding:3px 0">• ${esc((n.data.items || []).join('، ') || n.title)} <small class="muted">${esc(n.no)} · ${esc(n.data.who || '')} · ${dd(n.due)}</small></div>`).join('')}</details>` : ''}
+    : `${ZS.map(s => `<div class="card" style="padding:10px;margin-bottom:8px;border-inline-start:4px solid ${pin(s)}"><div class="sr" style="padding:0"><b>${esc(s.z.name)}</b>${s.ok ? fPill('اتستلم') : s.nc.length ? `<span class="pill p-bad">${s.pts || s.nc.length} ${(s.pts || s.nc.length) > 2 && (s.pts || s.nc.length) < 11 ? 'نقط' : 'نقطة'} مش مطابقة</span>` : s.irs.length ? fPill('اتفحص') : '<span class="pill p-info">لسه</span>'}</div>
+        ${s.irs.some(f => /^مقبول/.test(f.st)) ? `<div class="sline">✓ اتقبل: ${esc([...new Set(s.irs.filter(f => /^مقبول/.test(f.st)).map(f => f.item))].join('، '))}</div>` : ''}${s.nc.length ? `<details style="font-size:13px;margin-top:4px"><summary style="color:var(--pri)">اعرضهم</summary>${s.nc.map(n => `<div style="padding:3px 0">• ${esc((n.data.items || []).join('، ') || n.title)} <small class="muted">${esc(n.no)} · ${esc(n.data.who || '')} · ${dd(n.due)}</small></div>`).join('')}</details>` : ''}
         ${(() => { const its = bItems(code).filter(x => s.irs.some(f => f.item === x.name)); const tp = its.map(tipOf).find(Boolean); return tp ? `<div class="sline">💡 ${esc(tp)}</div>` : ''; })()}
         <div class="row" style="gap:6px;margin-top:6px">${s.nc.length ? `<button class="chip" data-zr="${esc(s.z.name)}">🔁 إعادة فحص</button>` : ''}<button class="chip" data-zpr="${esc(s.z.name)}">🖨️ اطبع ▾</button></div></div>`).join('') || emptyBox('folder', 'لسه مفيش مناطق')}
       <div style="font-size:13px;margin-top:8px"><b>ضيف مناطق</b></div><div class="chips" style="flex-wrap:wrap">${(p.type && p.type !== 'تشطيب عميل' ? [] : ZQ).filter(z => !ZS.some(s => s.z.name === z)).map(z => `<button class="chip" data-za="${esc(z)}">+ ${esc(z)}</button>`).join('')}</div>
@@ -5350,7 +5362,7 @@ function coForm(code, fid){
       d.lines = d.lines.filter(l => String(l.name).trim());
       const r = await siteSave('saveForm', {form: {id: ex ? ex.id : undefined, type: 'CO', project: code, title, st: stNew || st, data: d}}, 'أمر تغيير ' + title);
       if (!r.ok) return; if (r.form) putForm(r.form); if (stNew === 'وافق' && !r.queued) await board(true);
-      toast(r.queued ? QMSG : stNew === 'وافق' ? 'اتوافق ✓ والبنود دخلت المقايسة والجدول' : 'اتحفظ ✓'); coSheet(code); };
+      toast(r.queued ? QMSG : stNew === 'وافق' ? 'اتوافق ✓ والبنود دخلت المقايسة والجدول' + (money && d.lines.length ? '. حط سعرها من «📝 المقايسة»' : '') : 'اتحفظ ✓'); coSheet(code); };
     if ($('#coGo')) $('#coGo').onclick = () => save();
     document.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => save(b.dataset.cs));
     if ($('#coLink')) $('#coLink').onclick = async () => { shareWa(p.clientPhone, `أهلا بحضرتك ${p.client || ''} 👋 ده طلب تعديل في مشروع ${p.name || ''}: «${ex.title}». محتاجين موافقة حضرتك من هنا: ${clientUrl(ex.data.tok)}`); if (st === 'مسودة') save('اتبعت'); };
@@ -5526,7 +5538,7 @@ async function matSheet(code, weeks){
   const p = findProject(code) || {}, w = weeks || store.get('mnW', 2); store.set('mnW', w);
   openSheet(`<div class="shd">الخامات المطلوبة · ${esc(p.short || p.name || code)}<small>من الجدول ومعدلات الاستهلاك (شامل الهالك)</small></div><div class="sbd" id="mnB"><div class="muted">بيحسب…</div></div>`);
   const r = await api('matNeed', {project: code, weeks: w}); if (!$('#mnB')) return;
-  if (!r.ok) { $('#mnB').innerHTML = `<div class="err">${esc(r.offline ? 'الحساب محتاج نت' : errMsg(r))}</div>`; return; }
+  if (!r.ok) { $('#mnB').innerHTML = `<div class="err">${esc(errMsg(r))}</div>`; return; }
   const L = r.items || [], n = v => v == null ? '—' : n1(v);
   $('#mnB').innerHTML = `<div class="chips">${[1, 2, 3, 4].map(k => `<button class="chip ${k === w ? 'on' : ''}" data-mw="${k}">${k === 1 ? 'أسبوع' : k === 2 ? 'أسبوعين' : k + ' أسابيع'}</button>`).join('')}</div>
     ${r.note ? `<div class="sline">${esc(r.note)}</div>` : ''}
@@ -5786,20 +5798,22 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('mess
 function setupHome(){
   if (!S.user) return '';
   const fail = store.get('syncFail', 0), dataOK = !!store.get('syncAt', 0) && !fail, pOK = !pushOK() || pushOn();
-  if (dataOK && pOK) return '';
+  const dpM = devPermMiss(); if (dataOK && pOK && !dpM.length) return '';
   if (Date.now() < store.get('setupLater', 0)) return '';
   if (syncing && !S.suPoll) S.suPoll = setInterval(() => { if (syncing) return; clearInterval(S.suPoll); S.suPoll = null; if (S.tab === 'home' && !S.project && !$('#sheet').classList.contains('on')) render(); }, 2500);
   const denied = pushOK() && Notification.permission === 'denied';
   const row = (ok, t, sub, btn) => `<div class="sr" style="gap:10px"><span style="font-size:20px">${ok ? '✅' : '⬜'}</span><span style="flex:1"><b style="font-size:14px">${t}</b><br><small class="muted">${sub}</small></span>${ok ? '' : btn}</div>`;
   return `<div class="card" style="margin-bottom:10px;border-color:#C6D7F0;background:#F5F9FF"><b style="font-size:15px">📲 جهّز الموبايل</b>
-    <div class="muted" style="font-size:12.5px;margin:2px 0 6px">خطوتين مرة واحدة بس، عشان التطبيق يشتغل من غير نت ويوصلك كل تنبيه.</div>
+    <div class="muted" style="font-size:12.5px;margin:2px 0 6px">خطوات مرة واحدة بس، عشان التطبيق يشتغل من غير نت ويوصلك كل تنبيه.</div>
     ${row(dataOK, '⬇️ نزّل كل البيانات', syncing ? 'بينزّل دلوقتي… ⏳' : fail ? `${nf(fail)} شاشة ما نزلتش، جرّب تاني` : dataOK ? 'نزلت ✓' : navigator.onLine ? 'لسه ما نزلتش' : 'محتاج نت',
       `<button class="chip" id="suData" ${syncing ? 'disabled' : ''}>${syncing ? '⏳' : 'نزّل'}</button>`)}
     ${pushOK() ? row(pushOn(), '🔔 فعّل الإشعارات', denied ? 'مقفولة من إعدادات الموبايل: افتحها من الإعدادات ← التطبيقات ← الإشعارات' : 'عشان يوصلك كل تنبيه حتى لو التطبيق مقفول',
       `<button class="chip" id="suPush" ${denied ? 'disabled' : ''}>فعّل</button>`) : ''}
+    ${dpM.length ? row(false, '🛡️ اسمح للتطبيق', 'ناقص: ' + dpM.map(k => DP[k].n).join('، '), '<button class="chip" id="suPerm">افتح</button>') : ''}
     <div style="text-align:left;margin-top:4px"><button class="more" id="suLater">بعدين</button></div></div>`;
 }
 function wireSetup(){
+  if ($('#suPerm')) $('#suPerm').onclick = () => devPermSheet();
   if ($('#suData')) $('#suData').onclick = async () => { if (!navigator.onLine) { toast('محتاج نت'); return; } const b = $('#suData'); b.disabled = true; b.textContent = '⏳';
     await syncAll(true); render(); };
   if ($('#suPush')) $('#suPush').onclick = async () => { const b = $('#suPush'); b.disabled = true; b.textContent = '⏳'; const r = await pushEnable();
@@ -5952,10 +5966,10 @@ function bioLock(){
   if (!store.get('bioId', '') || $('#bioLock') || !S.user) return;
   const d = document.createElement('div'); d.id = 'bioLock'; d.className = 'biolock';
   d.innerHTML = `<img src="icon-192.png" alt="MEC" style="width:96px;height:96px;border-radius:50%"><b style="font-size:18px;margin-top:14px">MEC-APP مقفول</b>
-    <button class="btn gold" id="bioGo" style="margin-top:22px;max-width:260px">👆 افتح بالبصمة</button><button class="more" id="bioOut" style="margin-top:14px">مش شغالة؟ اخرج وادخل بالرقم السري</button>`;
+    <button class="btn gold" id="bioGo" style="margin-top:22px;max-width:260px">👆 افتح بالبصمة</button><button class="btn ghost" id="bioPin" style="margin-top:10px;max-width:260px">🔢 افتح بالرقم السري</button><div id="bioPB" style="width:100%;max-width:260px"></div><button class="more" id="bioOut" style="margin-top:14px">اخرج من الحساب</button>`;
   document.body.appendChild(d);
   const go = async () => { if (await bioCheck()) { d.remove(); store.set('bioAt', Date.now()); buzz(10); } else buzz([30, 40, 30]); };
-  $('#bioGo').onclick = go; $('#bioOut').onclick = () => { if (confirm('هتخرج من الحساب وتدخل تاني بالرقم السري؟')) { store.del('bioId'); d.remove(); signOut('ادخل بالرقم السري'); } };
+  $('#bioGo').onclick = go; $('#bioPin').onclick = () => bioPinBox(d); $('#bioOut').onclick = () => { if (confirm('هتخرج من الحساب وتدخل تاني بالرقم السري؟')) { store.del('bioId'); d.remove(); signOut('ادخل بالرقم السري'); } };
   setTimeout(go, 300);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) store.set('bioAt', Date.now()); else if (Date.now() - store.get('bioAt', 0) > 5 * 60000) bioLock(); });
@@ -5964,7 +5978,7 @@ function bioCard(){
   return `<div class="card" style="margin-top:12px"><b>🔐 قفل التطبيق بالبصمة</b><div class="muted" style="font-size:13px;margin:6px 0 10px">${store.get('bioId', '') ? 'شغال ✓ التطبيق بيطلب البصمة لما يتفتح أو بعد 5 دقايق في الخلفية.' : 'اختياري: التطبيق يطلب بصمتك أو وشك لما يتفتح، عشان لو الموبايل في إيد حد تاني.'}</div>
     <button class="btn ${store.get('bioId', '') ? 'ghost' : 'gold'}" id="bioT">${store.get('bioId', '') ? 'وقّف القفل' : '👆 فعّل القفل بالبصمة'}</button></div>`;
 }
-function wireBio(){ if ($('#bioT')) $('#bioT').onclick = async () => { if (store.get('bioId', '')) { store.del('bioId'); toast('القفل اتشال'); } else await bioEnable(); settingsSheet(); }; }
+function wireBio(){ if ($('#bioT')) $('#bioT').onclick = async () => { if (store.get('bioId', '')) { store.del('bioId'); toast('القفل اتشال'); } else await bioEnable(); phoneSheet(); }; }
 
 
 // 0.12.3: حجم الخط بدل الزوم + الصور تتكبر بصباعين
@@ -5974,7 +5988,7 @@ applyFont();
 function fontCard(){ const k = store.get('fontScale', 1);
   return `<div class="card" style="margin-top:12px"><b>🔠 حجم الخط</b><div class="muted" style="font-size:13px;margin:6px 0 10px">بيكبّر التطبيق كله بدل الزوم بالصباعين</div>
     <div class="chips">${FS.map(([n, v]) => `<button class="chip ${k === v ? 'on' : ''}" data-fs="${v}" style="font-size:${14 * v}px">${n}</button>`).join('')}</div></div>`; }
-function wireFont(){ document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { store.set('fontScale', Number(b.dataset.fs)); applyFont(); settingsSheet(); }); }
+function wireFont(){ document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { store.set('fontScale', Number(b.dataset.fs)); applyFont(); phoneSheet(); }); }
 function imgViewer(src){
   if ($('#imgV')) return; const d = document.createElement('div'); d.id = 'imgV'; d.className = 'imgv';
   d.innerHTML = `<img src="${esc(src)}" alt=""><button class="ibtn" id="imgVx" aria-label="اقفل" style="position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;background:#fff">${ic('x')}</button>`;
@@ -6031,7 +6045,7 @@ const _rawToast = toast; toast = function(m){ _rawToast(m); const s = String(m |
 .xi{font-size:20px;line-height:1.2}.xm{flex:1;min-width:0}.xm b{display:block;font-size:13.5px}.xm small{display:block;color:var(--muted);font-size:11.5px}.xa{font-weight:700;white-space:nowrap;font-size:13.5px}
 .ip{display:inline-block;font-style:normal;font-size:11px;border-radius:999px;padding:1px 8px;margin-top:3px;background:#EAF0FA;color:#1D2E4F}.ip.g{background:#F3EEFF;color:#5B3FC4}.ip.n{background:#FFF3E0;color:#8A5200}
 .irow{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}.xbar{height:8px;border-radius:4px;background:#EEF1F4;overflow:hidden;margin:6px 0 4px}.xbar i{display:block;height:100%}
-.prow{display:grid;grid-template-columns:1fr 64px 70px 30px;gap:6px;align-items:center;margin-top:6px}.prow.b{grid-template-columns:1fr 54px 58px 70px 30px}
+.prow{display:grid;grid-template-columns:1fr 64px 70px 30px;gap:6px;align-items:center;margin-top:6px}.prow.b{grid-template-columns:1fr 1.1fr 1.2fr 34px}.prow.b>:first-child{grid-column:1/-1}
 .xbtn{border:0;background:#F1F3F6;border-radius:8px;height:34px;color:var(--bad);font-weight:700}
 .pmat{display:grid;grid-template-columns:1.6fr repeat(7,1fr);font-size:11.5px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.pmat>div{padding:5px 4px;border-bottom:1px solid #EEF1F4;text-align:center}.pmat>div.h{background:#F3F6FA;font-weight:700}.pmat>div.n{text-align:start}`; document.head.appendChild(s); })();
 
@@ -6059,7 +6073,7 @@ function expParse(text){
 }
 const PUR_ERR = {price: 'اكتب سعر كل سطر، أو شيل السطر اللي ما اتشراش', taken: 'حد تاني قال إنه هيشتريها', done: 'الطلب ده اتقفل', reason: 'اكتب السبب', badNumber: 'اكتب رقم صح', missing: 'اكتب الصنف والكمية', noAI: 'مفتاح Gemini مش متركّب (setupGemini)'};
 const purErr = r => PUR_ERR[r.error] || (r.error === 'ai' && typeof idErrT === 'function' ? idErrT(r.why) : errMsg(r));
-const projPick = (id, cur) => { const P = S.projects.filter(p => p.status !== 'انتهى'); return `<select class="in" id="${id}">${P.map(p => `<option value="${esc(p.code)}" ${p.code === cur ? 'selected' : ''}>${esc(p.short || p.name)}</option>`).join('')}</select>`; };
+const projPick = (id, cur) => { const P = S.projects.filter(p => p.status !== 'انتهى' || p.code === cur), miss = !P.some(p => p.code === cur); return `<select class="in" id="${id}">${miss && P.length > 1 ? '<option value="">— اختار المشروع —</option>' : ''}${P.map(p => `<option value="${esc(p.code)}" ${p.code === cur ? 'selected' : ''}>${esc(p.short || p.name)}</option>`).join('')}</select>`; };
 
 /* ---------- 🛒 لوحة الطلبات (المشروع أو كل المواقع) ---------- */
 async function purSheet(code, tab){
@@ -6069,7 +6083,8 @@ async function purSheet(code, tab){
   if (!D) { $('#puB').innerHTML = esc(navigator.onLine ? ERR.net : offMsg()); return; }
   const today = tdy(), open = x => ['مطلوب', 'هيشتريه'].includes(x.st);
   let L = D.items.filter(x => !code || x.proj === code);
-  if (t === 'open') L = L.filter(open); else if (t === 'mine') L = L.filter(x => x.mine || x.iBuy); else if (t === 'done') L = L.filter(x => !open(x)); else if (t === 'all') L = D.items.filter(open);
+  const pend = x => (x.exps || []).some(e => e.recv === '');   // 0.18.2: اتشرى ولسه ما وصلش يفضل في المفتوحة
+  if (t === 'open') L = L.filter(x => open(x) || pend(x)); else if (t === 'mine') L = L.filter(x => x.mine || x.iBuy); else if (t === 'done') L = L.filter(x => !open(x) && !pend(x)); else if (t === 'all') L = D.items.filter(x => open(x) || pend(x));
   const G = {}; L.forEach(x => { (G[x.no] = G[x.no] || []).push(x); });
   const cards = Object.keys(G).map(no => { const R = G[no], a = R[0], late = R.some(x => open(x) && x.need && x.need < today);
     return `<div class="pq ${late ? 'late' : ''}"><div class="row" style="gap:6px"><b style="flex:1">${esc(a.by)} <small class="muted" style="font-weight:400">· ${esc(no)}${!code ? ' · ' + esc(pName(a.proj)) : ''}</small></b>${late ? '<span class="pill p-bad">متأخر</span>' : `<small class="muted">${a.need === today ? 'مطلوب النهارده' : a.need === addD(today, 1) ? 'بكرة' : esc(a.need)}</small>`}</div>
@@ -6154,6 +6169,7 @@ function reqForm(code, preset){
       document.querySelectorAll('[data-mv]').forEach(b => b.onclick = async () => { const x = facts[b.dataset.mv], m = x.have.move; const r2 = await qSave('purMove', {from: m.from, to: f.code, mat: x.mat, unit: x.unit, qty: m.qty}, 'نقل ' + x.mat);
         if (!r2.ok) { toast(purErr(r2)); return; } toast('اتسجل النقل ✓'); const l = f.lines[b.dataset.mv]; l.qty = Math.max(0, (Number(l.qty) || 0) - m.qty); if (!l.qty) f.lines.splice(b.dataset.mv, 1); if (!f.lines.length) f.lines.push({mat: '', qty: '', unit: ''}); facts = []; draw(); }); } };
   const send = async () => {
+    if (!f.code) { $('#rqE').textContent = 'اختار المشروع'; return; }
     const L = f.lines.filter(l => String(l.mat).trim() && Number(l.qty) > 0).map(l => ({mat: l.mat.trim(), qty: Number(l.qty), unit: l.unit, kind: l.kind || ''}));
     if (!L.length) { $('#rqE').textContent = 'اكتب صنف وكمية'; return; }
     const warn = facts.filter(x => x && (x.flag === 'r' || x.flag === 'o'));
@@ -6235,6 +6251,7 @@ function buyForm(code, preset){
     if (!total() && v.total) f.amount = v.total; buzz(15); toast('🤖 قريت الفاتورة ✓ راجعها'); draw();
   };
   const send = async () => {
+    if (!f.code) { $('#byE').textContent = 'اختار المشروع'; return; }
     const L = f.lines.filter(l => String(l.mat).trim() && Number(l.qty) > 0).map(l => ({reqId: l.reqId || '', mat: l.mat.trim(), qty: Number(l.qty), unit: l.unit, price: l.price === '' ? '' : Number(l.price)}));
     if (!L.length) { $('#byE').textContent = 'اكتب الصنف والكمية'; return; }
     if (!(total() > 0) && !(Number(f.amount) > 0)) { $('#byE').textContent = 'اكتب السعر أو المبلغ'; return; }
@@ -7400,7 +7417,7 @@ function kxDraw(code){
       <small class="muted">${c.asg.map(a => esc(a.item + (a.sub ? ' · ' + a.sub : ''))).join(' · ')}</small>
       <div class="row" style="margin-top:4px"><small style="flex:1">المنفذ من المسند</small><b>${c.donePct == null ? '—' : c.donePct + '%'}</b></div>${kBar(c.donePct)}
       ${M ? `<div class="row"><small style="flex:1">المدفوع من المنفذ</small><b>${c.paidPct == null ? '—' : c.paidPct + '%'}</b></div>${kBar(c.paidPct)}` : ''}
-      <small class="muted">منفذ الأسبوع ده: <b>${nf(c.week.qty)}</b> ${esc(c.week.unit)} ${c.week.avg ? `(متوسطه ${nf(c.week.avg)}) ${c.week.qty >= c.week.avg ? '<span style="color:var(--ok)">▲</span>' : '<span class="redd">▼</span>'}` : ''}${c.pending.filter(p => p.state !== 'مقبول').length ? ` · ⏳ ${c.pending.filter(p => p.state !== 'مقبول').length} مستني` : ''}</small></button>`).join('') : emptyBox('users', 'لسه مفيش مقاولين في المشروع ده'))
+      <small class="muted">منفذ الأسبوع ده: <b>${nf(c.week.qty)}</b> ${esc(c.week.unit)} ${c.week.avg ? `(متوسطه ${nf(c.week.avg)}) ${c.week.qty >= c.week.avg ? '<span style="color:var(--ok)">▲</span>' : '<span class="redd">▼</span>'}` : ''}${c.pending.filter(kWait).length ? ` · ⏳ ${c.pending.filter(kWait).length} مستني` : ''}</small></button>`).join('') : emptyBox('users', 'لسه مفيش مقاولين في المشروع ده'))
       + (r.canPrep ? `<button class="btn gold" id="kxAdd" style="margin-top:8px">➕ إسناد لمقاول</button>` : '')
       + (r.items.length ? `<div class="sec-t" style="margin-top:12px">البنود والمسند منها</div>` + r.items.filter(i => i.asg).map(i => `<button class="irow" data-ic="${esc(i.id)}"><div class="row"><b style="flex:1">${esc(i.name)}</b><small class="muted">${nf(i.assigned)} من ${nf(i.qty)} ${esc(i.unit)}</small></div>${kBar(i.qty ? Math.round(i.assigned / i.qty * 100) : null)}</button>`).join('') : '');
   else if (t === 'x') body = r.exts.length ? r.exts.map(e => `<button class="irow" data-kx="${esc(e.id)}"><div class="row"><b style="flex:1">مستخلص ${e.no} · ${esc((r.cards.find(c => c.code === e.code) || {}).name || e.code)}</b>${kPill(e.st)}</div><small class="muted">لحد ${esc(e.to)}${M ? ' · الصافي ' + nf(Math.round(e.net)) + ' ج' : ''}</small></button>`).join('') : emptyBox('doc', 'لسه مفيش مستخلصات. اعمل واحد من كارت المقاول');
@@ -7467,7 +7484,7 @@ async function kCardSheet(code, kc, tab){
   const c = r.card, M = !!c.money, t = tab || 'b', canAp = S.kx && S.kx.canApprove;
   $('#sheetBody').querySelector('h3').innerHTML = `👷 ${esc(c.name)} · ${esc(pName(code))} <button class="chip" id="kcLink" style="float:left">🔗</button>`;
   const wait = c.pending.filter(p => p.state !== 'مقبول');
-  const tabs = [['b', 'البنود'], ['x', 'المستخلصات'], ...(M ? [['p', 'الدفعات']] : []), ['w', `⏳ مستني${wait.length ? ' ' + wait.length : ''}`]];
+  const tabs = [['b', 'البنود'], ['x', 'المستخلصات'], ...(M ? [['p', 'الدفعات']] : []), ['w', `⏳ مستني${wait.filter(kWait).length ? ' ' + wait.filter(kWait).length : ''}`]];
   let body = '';
   if (t === 'b') body = c.asg.map(a => `<div class="irow"><div class="row"><b style="flex:1">${esc(a.item)}${a.sub ? ' · ' + esc(a.sub) : ''}</b><small class="muted">${nf(a.done)} من ${nf(a.qty)} ${esc(a.unit)}</small></div>${kBar(a.qty ? Math.round(a.done / a.qty * 100) : null)}
       <small class="muted">${M ? 'المصنعية ' + nf(a.rate) + ' ج · ' : ''}${a.ret ? 'محتجز ' + a.ret + '% · ' : ''}${a.war ? 'ضمان ' + a.war + ' شهر · ' : ''}${a.st === 'اتقفل' ? 'اتقفل' : ''}</small>
@@ -7483,7 +7500,7 @@ async function kCardSheet(code, kc, tab){
     <div class="row" style="gap:6px;margin-top:10px">${S.kx && S.kx.canPrep ? `<button class="btn gold" id="kcExt" style="flex:1">📄 مستخلص جديد</button>` : ''}${M && canPay() ? `<button class="btn ghost" id="kcPay" style="flex:1">💵 ادفع</button><button class="btn ghost" id="kcAdv" style="flex:1">سلفة</button>` : ''}</div>`;
   document.querySelectorAll('[data-kct]').forEach(b => b.onclick = () => kCardSheet(code, kc, b.dataset.kct));
   document.querySelectorAll('[data-kx]').forEach(b => b.onclick = () => kExtSheet(b.dataset.kx, code));
-  document.querySelectorAll('[data-kq]').forEach(b => b.onclick = () => kQtyForm(code, kc, b.dataset.kq));
+  document.querySelectorAll('[data-kq]').forEach(b => b.onclick = () => kQtyForm(code, kc, b.dataset.kq, c));
   document.querySelectorAll('[data-ka]').forEach(b => b.onclick = () => { const a = c.asg.find(y => y.id === b.dataset.ka); kAssignForm(code, Object.assign({}, a, {code: kc, retOn: !!a.ret, warOn: !!a.war, advOn: !!a.adv})); });
   document.querySelectorAll('[data-qa]').forEach(b => b.onclick = async () => { let pct = 100; if (b.dataset.qa === 'pct') { pct = Number(digits(prompt('يتحاسب على كام %؟', '50') || '')); if (!(pct > 0)) return; }
     const s = await qSave('kQtyAcc', {id: b.dataset.qi, mode: b.dataset.qa, pct}, 'قرار كمية'); toast(s.ok ? (s.queued ? QMSG : 'اتسجل ✓') : kErr(s)); kCardSheet(code, kc, 'w'); });
@@ -7493,12 +7510,16 @@ async function kCardSheet(code, kc, tab){
   if ($('#kcPay')) $('#kcPay').onclick = () => kPayForm(code, kc, c.name, 'دفع', '');
   if ($('#kcAdv')) $('#kcAdv').onclick = () => kPayForm(code, kc, c.name, 'سلفة', '');
 }
-function kQtyForm(code, kc, asg){
+function kQtyForm(code, kc, asg, pre){
   openSheet(`<h3>➕ سجّل كمية</h3><label class="f">الكمية</label><input class="in" id="kqQ" inputmode="decimal"><label class="f">التاريخ</label><input class="in" type="date" id="kqD" value="${tdy()}" max="${tdy()}">
     <label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="kqB" checked> <span>بيتحاسب عليها (شيلها لو تربيات أو شغل إضافي مش متحاسب)</span></label><input class="in" id="kqN" placeholder="ملاحظة" style="margin-top:8px">
     <div class="err" id="kqE"></div><button class="btn gold" id="kqGo">سجّل</button>`);
   $('#kqGo').onclick = async () => { const q = digits($('#kqQ').value); if (!(Number(q) > 0)) { $('#kqE').textContent = 'اكتب الكمية'; return; }
-    const s = await qSave('kQty', {asg, qty: q, date: $('#kqD').value, bill: $('#kqB').checked, note: $('#kqN').value}, 'كمية مقاول ' + q);
+    const o = kQtyOut(code, kc, asg, pre), nm = 'كمية مقاول ' + q;   // 0.18.2: نفس طريق «إنجاز النهارده» عشان تدخل الإنجاز ومستخلص العميل
+    busy($('#kqGo'), true);
+    const s = o ? await qSave('saveOutput', {project: code, date: $('#kqD').value || tdy(), out: Object.assign({}, o, {qty: numIn(q), workers: [], wd: '', trade: '', note: $('#kqN').value, done: false, kc, kb: $('#kqB').checked})}, nm)
+      : await qSave('kQty', {asg, qty: q, date: $('#kqD').value, bill: $('#kqB').checked, note: $('#kqN').value}, nm);
+    if ($('#kqGo')) busy($('#kqGo'), false); if (s.ok && s.out && S.siteLog) S.siteLog.out.push(s.out); if (s.ok) { S.redraw = true; if (S.board) S.board.at = 0; }
     if (!s.ok) { $('#kqE').textContent = kErr(s); return; } toast(s.queued ? QMSG : 'اتسجلت ✓'); (s.warn || []).forEach(w => toast(w)); kCardSheet(code, kc); };
 }
 // الدفع للمقاول: نفس «ادفع» (كاش / إنستاباي / محفظة / تحويل)، والكاش «استلمها مين»
@@ -7597,6 +7618,7 @@ async function linkSheet(codeP, showCfg){
 async function ceDraw(code, sel, retOnly){
   const r = await api('ceList', {project: code}); const box = $(sel); if (!box) return;
   if (!r.ok) { box.innerHTML = esc(errMsg(r)); return; }
+  ceKeep(code, r);
   const fin = r.items.filter(x => x.fin && x.war > x.warPaid);
   if (retOnly) { box.innerHTML = `<div class="sec-t" style="margin-top:12px">ضمان الأعمال عند العميل</div>${fin.length ? fin.map(x => `<div class="row" style="padding:6px 0"><b style="flex:1">مستخلص ختامي ${x.no}</b><span>${money(x.war - x.warPaid)}</span><small class="muted" style="margin-inline-start:8px">يستحق ${esc(x.warDue)}</small></div>`).join('') : '<small class="muted">مفيش</small>'}`; return; }
   const d = r.draft;
@@ -7618,7 +7640,11 @@ function ceForm(code, x, d){
     <label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="ceF" ${x.fin ? 'checked' : ''}> <span>ده المستخلص الختامي (يتحجز ضمان الأعمال)</span></label>
     ${x.fin ? `<label class="f">اتصرف من الضمان</label><input class="in" id="ceW" inputmode="decimal" value="${esc(x.warPaid || '')}">` : ''}
     <button class="btn gold" id="ceGo" style="margin-top:10px">احفظ</button>`);
-  $('#ceGo').onclick = async () => { const s = await qSave('ceSave', {project: code, ce: {id: x.id, sub: $('#ceS').value, amt: digits($('#ceA').value), appr: $('#ceP').value === '' ? '' : digits($('#ceP').value), paid: digits($('#ceD').value) || 0, fin: $('#ceF').checked, warPaid: $('#ceW') ? digits($('#ceW').value) : undefined}}, 'مستخلص العميل');
+  $('#ceGo').onclick = async () => { const cv = i => Number(numIn($(i).value)) || 0;
+    if (!(cv('#ceA') > 0)) { toast('اكتب المبلغ المقدّم'); return; }
+    const q = [$('#ceP').value !== '' && cv('#ceP') > cv('#ceA') ? 'المعتمد أكبر من المقدّم' : '', cv('#ceD') > ($('#ceP').value !== '' ? cv('#ceP') : cv('#ceA')) ? 'اللي اتصرف أكبر من المعتمد' : ''].filter(Boolean);
+    if (q.length && !confirmBox('🟠 ' + q.join('، و') + '. متأكد؟')) return;
+    const s = await qSave('ceSave', {project: code, ce: {id: x.id, sub: $('#ceS').value, amt: digits($('#ceA').value), appr: $('#ceP').value === '' ? '' : digits($('#ceP').value), paid: digits($('#ceD').value) || 0, fin: $('#ceF').checked, warPaid: $('#ceW') ? digits($('#ceW').value) : undefined}}, 'مستخلص العميل');
     toast(s.ok ? (s.queued ? QMSG : 'اتحفظ ✓' + (x.id ? '' : ' · ارفع النسخة')) : errMsg(s)); S.kxTab = 'ce'; kxSheet(code, 'ce'); };
 }
 
@@ -7711,6 +7737,7 @@ function tkCheck(r, apt){
       if (o.off != null && o.off + o.w > wl + 0.001) err.push(nm + ' طالع برا ' + tkWl(r, o.wall)); if (o.off != null && o.off < 0.1) warn.push(nm + ' لازق في الركن');
       (r.openings || []).forEach((p, j) => { if (j <= i || p.wall !== o.wall || o.off == null || p.off == null) return; if (o.off < p.off + p.w && p.off < o.off + o.w) err.push(nm + ' فوق ' + (p.kind === 'door' ? 'باب ' : 'شباك ') + (p.code || j + 1)); }); }
     if (o.kind === 'door' && (o.w > 1.8 || o.h > 2.7 || o.h < 1.9)) warn.push(nm + ' مقاسه غريب (' + o.w + '×' + o.h + ')'); });
+  if (!r.floor && !(r.off || []).includes('floor')) warn.push('الأرضية لسه ما اتختارتش (مش هتتحسب)');
   if (apt && apt.rooms && r.place && r.place.ref && !parts.length) { const ref = apt.rooms.find(x => x.id === r.place.ref);
     if (ref && !(ref.parts || []).length) { const T = tkTouch(r, ref), mine = g.walls[T.rw], his = tkGeom(ref).walls[T.tw];
       if (mine > 0 && his > 0 && (r.place.off || 0) + mine > his + 0.02) warn.push(tkWl(r, T.rw) + ' (' + mine + ') أطول من حيطة ' + ref.name + ' اللي لازقة فيها (' + his + ')'); } }
@@ -7846,6 +7873,7 @@ async function takeoffSheet(code, page){
   if (!S.tk || S.tk.code !== code) { openSheet(`<h3>📐 الحصر · ${esc(pName(code))}</h3><div class="muted">بيحمّل…</div>`);
     const r = await api('tkGet', {project: code}); const loc = store.get('tk_' + code, null);
     if (!r.ok && !loc) { $('#sheetBody').innerHTML = `<h3>📐 الحصر</h3>${esc(errMsg(r))}`; return; }
+    if (r.offline && loc) r.ok = false;   // 0.18.2: من غير نت نسخة الموبايل أحدث (فيها اللي لسه ما اتبعتش)
     const rows = r.ok ? r.rows : loc.rows;
     S.tk = {code, money: r.ok ? !!r.money : !!(loc && loc.money), can: r.ok ? r.can : true, boq: r.ok ? r.boq : loc.boq, mats: r.ok ? r.mats : loc.mats, vers: r.ok ? r.vers : [], apts: [], gens: [], scopes: [], map: {}, aIdx: 0, sub: 'apt'};
     rows.forEach(x => { if (x.kind === 'apt') S.tk.apts.push(Object.assign({rid: x.id}, x.data)); else if (x.kind === 'gen') S.tk.gens.push(Object.assign({rid: x.id}, x.data)); else if (x.kind === 'scope') S.tk.scopes = (x.data && x.data.list) || [], S.tk.scopeRid = x.id; else if (x.kind === 'map') S.tk.map = x.data || {}, S.tk.mapRid = x.id; });
@@ -8648,21 +8676,22 @@ async function wxLoad(){
 }
 // ---------- 📝 «عندك متعلقين»: أي فورمة اتكتب فيها بتتحفظ، وكارت في الرئيسية ----------
 const DR_SKIP = /دوّر|اسأل|بحث|🔍|📊|📖/;
-function drKey(){ const h = $('#sheetBody h3'); return h ? h.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : ''; }
+function drKey(){ const h = $('#sheetBody h3'); const t = h ? h.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) : ''; return t ? t + '§' + (S.project || S.tkCode || '') : ''; }   // 0.18.2: المسودة بالفورمة والمشروع
+const drName = k => String(k).split('§')[0];
 document.addEventListener('input', e => { const el = e.target; if (!el.closest || !el.closest('#sheetBody') || !el.id || el.type === 'file' || el.type === 'password') return;
   const k = drKey(); if (!k || DR_SKIP.test(k)) return; const D = store.get('drafts', {}), vals = {};
   document.querySelectorAll('#sheetBody input[id],#sheetBody textarea[id],#sheetBody select[id]').forEach(x => { if (x.type === 'checkbox') vals[x.id] = x.checked; else if (x.type !== 'file' && x.value !== '') vals[x.id] = x.value; });
   if (!Object.keys(vals).length) { delete D[k]; } else D[k] = {vals, at: Date.now(), proj: S.project || S.tkCode || '', who: S.user && S.user.id, open: S.drOpenCur || (D[k] && D[k].open) || null};
-  S.drLast = k; S.drLive = k; store.set('drafts', D); }, true);
+  S.drLast = k; S.drLive = k; (S.drSet = S.drSet || new Set()).add(k); store.set('drafts', D); }, true);
 // بعد أي حفظ ناجح (toast فيه ✓) المسودة بتتمسح
-const drDone = () => { const k = S.drLast; if (!k) return; S.drLast = ''; const D = store.get('drafts', {}); if (D[k]) { delete D[k]; store.set('drafts', D); } };
+const drDone = () => { const K = [S.drLast, $('#sheet') && $('#sheet').classList.contains('on') ? drKey() : ''].filter(Boolean); if (!K.length) return; S.drLast = ''; const D = store.get('drafts', {}); let n = 0; K.forEach(k => { if (S.drSet) S.drSet.delete(k); if (D[k]) { delete D[k]; n++; } }); if (n) store.set('drafts', D); };
 // لما فورمة ليها مسودة تتفتح: زرار «كمّل اللي كنت كاتبه»
-function drOffer(){ const k = drKey(), D = store.get('drafts', {})[k]; if (!D || $('#drBar') || S.drLive === k) return; /* مش على نفس الفورمة اللي بتتكتب دلوقتي */ const h = $('#sheetBody h3'); if (!h) return;
+function drOffer(){ const k = drKey(), D = store.get('drafts', {})[k]; if (!D || $('#drBar') || S.drLive === k || (S.drSet && S.drSet.has(k))) return; /* مش على نفس الفورمة اللي بتتكتب دلوقتي */ const h = $('#sheetBody h3'); if (!h) return;
   h.insertAdjacentHTML('afterend', `<div id="drBar" class="sline" style="display:flex;gap:6px;align-items:center">📝 <span style="flex:1">عندك كلام متكتب هنا ${ago(new Date(D.at).toISOString())}</span><button class="chip" id="drGo">كمّله</button><button class="chip" id="drNo">امسحه</button></div>`);
   $('#drGo').onclick = () => { Object.keys(D.vals).forEach(id => { const x = document.getElementById(id); if (!x) return; if (x.type === 'checkbox') x.checked = D.vals[id]; else x.value = D.vals[id]; x.dispatchEvent(new Event('change')); }); $('#drBar').remove(); };
   $('#drNo').onclick = () => { const A = store.get('drafts', {}); delete A[k]; store.set('drafts', A); $('#drBar').remove(); }; }
 function draftsHome(){ const D = store.get('drafts', {}), K = Object.keys(D).filter(k => D[k].who === (S.user && S.user.id) && Date.now() - D[k].at < 14 * 864e5); if (!K.length) return '';
-  return `<h2 class="sec">📝 عندك متعلقين</h2><div class="card" style="padding:4px 14px">${K.slice(0, 5).map(k => `<button class="mi" data-drp="${esc(D[k].proj || '')}" data-drk="${esc(k)}" style="font-weight:400"><span style="flex:1"><b style="font-weight:600">${esc(k)}</b> <small class="muted">${D[k].proj ? esc(pName(D[k].proj)) + ' · ' : ''}${ago(new Date(D[k].at).toISOString())}</small></span></button>`).join('')}</div>`; }
+  return `<h2 class="sec">📝 عندك متعلقين</h2><div class="card" style="padding:4px 14px">${K.slice(0, 5).map(k => `<button class="mi" data-drp="${esc(D[k].proj || '')}" data-drk="${esc(k)}" style="font-weight:400"><span style="flex:1"><b style="font-weight:600">${esc(drName(k))}</b> <small class="muted">${D[k].proj ? esc(pName(D[k].proj)) + ' · ' : ''}${ago(new Date(D[k].at).toISOString())}</small></span></button>`).join('')}</div>`; }
 // ---------- 📘 الدليل: كروت مترقمة حسب الدور، كل كارت 3 خطوات و«افتحها» ----------
 const GUIDE = [
   {r: 'all', t: 'سجّل حضور العمال', s: ['افتح المشروع', 'مربع «الحضور»', 'دوس على كل عامل: حاضر / نص / غياب'], go: () => S.project ? attendanceSheet(S.project) : quickGo('att')},
@@ -8861,7 +8890,7 @@ function secOpen(k, code){
   if (k === 'client') return clientHub(code);
   if (k === 'acc') return hubSheet('📊 حسابات المشروع · ' + esc(pName(code)), [
     {i: '📊', n: 'كام جالي؟ (توريدات ومعدات وعمالة وإنتاجية)', go: () => kamSheet({proj: code})}, {i: '💰', n: 'البنود مقابل المصروف', go: () => expChat(code, {view: 'item'}), show: canMoney() || role() === 'engineer'},
-    {i: '👷', n: 'المستخلصات (المقاولين والعميل)', go: () => kxSheet(code, 'x'), show: !['supervisor', 'supervisor2'].includes(role())}, {i: '📈', n: 'المتابعة (SPI وCPI ومنحنى S)', go: () => schedSheet(code), show: role() !== 'supervisor2'}]);
+    {i: '👷', n: 'المستخلصات (المقاولين والعميل)', go: () => kxSheet(code, 'x'), show: !['supervisor', 'supervisor2'].includes(role())}, {i: '📈', n: 'المتابعة (SPI وCPI ومنحنى S)', go: () => kamSheet({proj: code, tab: 'track', per: 'all'}), show: role() !== 'supervisor2'}]);
 }
 async function clientHub(code){
   const p = findProject(code) || {};
@@ -8908,7 +8937,8 @@ function setHub(){
   const o = isOwner(), dot = S.health ? {ok: '🟢', warn: '🟠', bad: '🔴'}[S.health.worst] || '' : '';
   hubSheet('⚙️ الإعدادات', [
     {i: '🔔', n: 'إشعاراتي («ما يجيليش تاني»)', go: myNotifSheet}, {i: '🔐', n: 'صلاحياتي', go: myPermsSheet, show: !o},
-    {i: '📱', n: 'وضع «موبايل ضعيف»', s: store.get('lite', 0) ? 'شغال' : 'مقفول', go: liteToggle},
+    {i: '📱', n: 'الموبايل ده: القفل، حجم الخط، تحميل البيانات، اختبار الاتصال', go: phoneSheet}, {i: '🛡️', n: 'صلاحيات الموبايل (المكان، الكاميرا، المايك، الإشعارات)', go: () => devPermSheet()},
+    {i: '🪶', n: 'وضع «موبايل ضعيف»', s: store.get('lite', 0) ? 'شغال' : 'مقفول', go: liteToggle},
     {i: '⚙️', n: 'الإعدادات العامة (كل الأرقام الافتراضية)', go: () => settingsSheet(), show: o}, {i: '🔔', n: 'لوحة الإشعارات (مين يجيله إيه والهدوء)', go: nPanel, show: o},
     {i: '📣', n: 'ابعت إشعار مني', go: nSendSheet, show: o}, {i: '👥', n: 'الفريق ولوحة الصلاحيات', go: teamSheet, show: isBoss()},
     {i: '⏳', n: 'طلبات الموافقة والصلاحيات والانضمام', s: S.reqN ? String(S.reqN) : '', go: reqsSheet, show: o}, {i: '🩺', n: 'صحة النظام', s: dot, go: healthSheet, show: o},
@@ -9070,7 +9100,7 @@ async function healthSheet(){
     (r.errors.length ? `<div class="sec-t" style="margin-top:12px">آخر الأخطاء</div>${r.errors.map(e => `<div class="li"><span class="t"><b style="font-size:12.5px">${esc(e.msg.slice(0, 120))}</b><small>${esc(e.who)} · ${esc(e.screen)} · ${esc(e.ver)} · ${new Date(e.at).toLocaleString('ar-EG', {dateStyle: 'short', timeStyle: 'short'})}</small></span></div>`).join('')}` : '');
 }
 function heavyInfo(){
-  const boot = store.get('bootMs', 0) || 0, mb = Math.round(document.documentElement.outerHTML.length / 1e5) / 10;
+  const boot = store.get('bootMs2', 0) || 0, mb = Math.round(document.documentElement.outerHTML.length / 1e5) / 10;
   let ls = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); ls += (localStorage.getItem(k) || '').length; } } catch (e) {}
   ls = Math.round(ls / 1e5) / 10; return {boot, mb, ls, heavy: boot > 6000 || mb > 2.5 || ls > 4};
 }
@@ -9193,6 +9223,130 @@ if ('serviceWorker' in navigator) {
     $('#updGo').onclick = () => location.reload(); });
   navigator.serviceWorker.register('sw.js').then(reg => { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); }); }).catch(() => {});
 }
+/* ================= 0.18.2: تصليحات التجربة الكاملة + صلاحيات الموبايل ================= */
+// الأرقام العربي (٠-٩) في أي خانة رقم بتتحول لوحدها، عشان الحساب ما يقعش
+document.addEventListener('input', e => { const i = e.target; if (!i || i.tagName !== 'INPUT' || !/decimal|numeric|tel/.test(i.getAttribute('inputmode') || i.type || '')) return;
+  if (!/[٠-٩٫]/.test(i.value)) return; const p = i.selectionStart; i.value = digits(i.value).replace(/٫/g, '.'); try { i.setSelectionRange(p, p); } catch (er) {} }, true);
+
+// قفل البصمة: افتح بالرقم السري من غير ما تخرج
+function bioPinBox(d){
+  const b = $('#bioPB'); if (!b) return;
+  b.innerHTML = `<div style="margin-top:10px">${pinInput('bpP', 'الرقم السري')}</div><div class="err" id="bpE"></div><button class="btn gold" id="bpGo">افتح</button>`;
+  const go = async () => { if ($('#bpGo').disabled) return; const pin = digits($('#bpP').value); if (!pin) { $('#bpE').textContent = 'اكتب الرقم السري'; return; }
+    if (!navigator.onLine) { $('#bpE').textContent = 'الرقم السري محتاج نت. جرّب البصمة، أو افتح لما النت يرجع.'; return; }
+    busy($('#bpGo'), true); $('#bpE').textContent = ''; const r = await api('login', {phone: S.user.phone, pin}); if (!$('#bpGo')) return; busy($('#bpGo'), false);
+    if (!r.ok) { $('#bpE').textContent = errMsg(r); return; }
+    S.session = r.session; S.user = r.user; store.set('session', r.session); store.set('user', r.user); store.set('bioAt', Date.now()); d.remove(); buzz(10); render();
+    toast('اتفتح. لو البصمة مش شغالة: ⚙️ ← «الموبايل ده» ← وقّف القفل'); };
+  $('#bpGo').onclick = go; $('#bpP').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#bpP').focus();
+}
+
+// كارت المشروع: الإنجاز والمستخلص الحقيقيين
+function projPct(code){ const its = bItems(code); if (!its.length) return null; const m = its.every(x => Number(x.price) > 0);
+  let a = 0, t = 0; its.forEach(x => { const w = m ? (Number(x.qty) || 0) * Number(x.price) : Number(x.dur) || 1; t += w; a += w * Math.min(100, bProg(code, x.id).pct || 0) / 100; }); return t ? Math.round(a / t * 100) : 0; }
+function ceKeep(code, r){ const A = store.get('ceSum', {}); A[code] = {at: Date.now(), n: r.items.length, amt: r.items.reduce((s, x) => s + (Number(x.amt) || 0), 0), paid: r.items.reduce((s, x) => s + (Number(x.paid) || 0), 0)}; store.set('ceSum', A); }
+function projPills(p){
+  const G = 'background:#F1F3F6;color:var(--muted)', pc = projPct(p.code), c = canMoney() ? store.get('ceSum', {})[p.code] : null, out = [];
+  if (pc != null) out.push(`<span class="pill" style="${pc ? 'background:var(--ok-bg);color:var(--ok)' : G}">الإنجاز ${pc}%</span>`);
+  else if (S.board) out.push(`<span class="pill" style="${G}">لسه مفيش مقايسة</span>`);
+  if (c) out.push(`<span class="pill" style="${c.n ? 'background:#E6F1FB;color:#0C447C' : G}">${c.n ? `مستخلصات العميل ${c.n} · اتصرف <span class="mv">${nf(c.paid)}</span>` : 'مفيش مستخلص لسه'}</span>`);
+  return out.join('');
+}
+async function ceLazy(code){ if (!code || !canMoney() || !navigator.onLine || S.viewAs) return; const c = store.get('ceSum', {})[code]; S.ceT = S.ceT || {};
+  if ((c && Date.now() - c.at < 10 * 60000) || S.ceT[code]) return; S.ceT[code] = 1; const r = await api('ceList', {project: code}); if (r.ok && r.items) { ceKeep(code, r); if (S.project === code && !$('#sheet').classList.contains('on')) render(); } }
+const _w182 = wireShell; wireShell = function(){ _w182(); if (S.project) setTimeout(() => ceLazy(S.project), 1200); };
+
+// الشاشات اللي بتعتمد على «siteBoard»: لو جوجل رد بغلط يبان، مش شاشة فاضية
+function boardErrRow(code){ return !S.board && S.boardErr ? `<div class="sline" style="color:var(--bad)">⚠️ المقايسة والجدول ما اتحمّلوش: ${esc(errMsg(S.boardErr))} <button class="chip" data-brt="${esc(code)}">🔄 جرّب تاني</button></div>` : ''; }
+document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-brt]'); if (!b) return; b.disabled = true; b.textContent = '⏳'; await board(true);
+  if ($('#sheet').classList.contains('on') && S.board) closeSheet(); if (S.board) { toast('اتحمّل ✓'); render(); } else { b.disabled = false; b.textContent = '🔄 جرّب تاني'; toast(errMsg(S.boardErr || {})); } });
+const needB = f => async function(...a){ if (!S.board) { await board(false); if (!S.board) { openSheet(`<h3>⚠️ ما اتحمّلش</h3>${S.boardErr ? boardErrRow(a[0] || '') : `<p class="muted">${esc(offMsg())}</p>`}`); return; } } return f.apply(this, a); };
+boqSheet = needB(boqSheet); schedSheet = needB(schedSheet); readySheet = needB(readySheet); zonesSheet = needB(zonesSheet); coSheet = needB(coSheet); regSheet = needB(regSheet); nightSheet = needB(nightSheet);
+
+// المقايسة: اقتراح بند الشركة للمكتوب بالإيد
+const stemW = w => normN(w).replace(/^(ال)(?=.{3})/, '').replace(/(ات|ين|ه)$/, '');
+function boqSug(x, C){ const W = normN(x.name).split(' ').filter(w => w.length > 2).map(stemW).filter(w => w.length > 1); if (!W.length) return [];
+  return C.map(c => { const n = normN(c.name).split(' ').map(stemW), k = W.filter(w => n.some(z => z === w || (w.length > 2 && z.startsWith(w)))).length; return {c, k}; }).filter(z => z.k).sort((a, b) => b.k - a.k || a.c.name.length - b.c.name.length).slice(0, 4).map(z => z.c); }
+function boqSugHtml(code, x, i, C){
+  if (!String(x.name || '').trim() || x.item || (x.id && bProg(code, x.id).pct > 0)) return ''; const L = boqSug(x, C);
+  return `<div class="sline" style="color:var(--warn)">🟠 مش من بنود الشركة، فالتسلسل والمعدلات ممكن ما يمشوش عليه.${L.length ? ' تقصد:' : ''}</div>${L.length ? `<div class="chips" style="flex-wrap:wrap;margin-top:4px">${L.map(c => `<button class="chip" data-bsi="${i}" data-c="${esc(c.code)}">${esc(c.name)}</button>`).join('')}</div>` : ''}`; }
+// الجدول: بند بدأ قبل اللي قبله (في تسلسل الشركة) ما يخلص، حتى لو اللي بينهم مش في المقايسة
+function seqWarn(code){
+  const its = bItems(code).filter(x => x.start && x.end), R = seqOf(code), out = [], tok = k => nrm(k).split('|').filter(Boolean);
+  const link = (a, b) => { const A = tok(a), B2 = tok(b); return A.some(x => B2.some(y => x === y)); };
+  const befores = it => { const seen = new Set(), hit = new Set(); let F = R.filter(s => keyHit(it, s.key)), d = 0;
+    while (F.length && d++ < 12) { const nx = []; F.forEach(s => { const id = nrm(s.key) + '>' + nrm(s.after); if (seen.has(id)) return; seen.add(id); if (d > 1) its.forEach(o => { if (o.id !== it.id && keyHit(o, s.after) && !keyHit(o, s.key)) hit.add(o.id); }); R.forEach(z => { if (link(z.key, s.after)) nx.push(z); }); }); F = nx; } return hit; };
+  const M = {}; its.forEach(x => { M[x.id] = befores(x); });
+  its.forEach(x => its.forEach(o => { if (M[x.id].has(o.id) && !M[o.id].has(x.id) && x.start < o.end && itemSt(code, o) !== 'خلص' && itemSt(code, x) === 'مخطط') out.push([x, o]); }));
+  return out;
+}
+function seqWarnHtml(code){ let L = []; try { L = seqWarn(code); } catch (e) { return ''; } if (!L.length) return '';
+  return `<div class="fx o" style="margin-bottom:8px">🟠 راجع الترتيب:${L.slice(0, 4).map(([x, o]) => `<br>«${esc(x.name)}» بيبدأ ${dd(x.start)} و«${esc(o.name)}» لسه بيخلص ${dd(o.end)}`).join('')}${L.length > 4 ? `<br>و${L.length - 4} كمان` : ''}</div>`; }
+
+// كمية المقاول ← نفس تسجيل «الإنجاز»
+const kWait = p => p.state !== 'مقبول' && !/^قبل/.test(p.state || '');
+function kQtyOut(code, kc, asg, card){ const L = (card && card.asg) || [], a = L.find(x => x.id === asg); if (!a || L.filter(x => x.item === a.item).length !== 1) return null;   // نفس البند على جزئين: يفضل على الجزء نفسه
+  const it = bItems(code).find(x => x.name === a.item); return {item: it ? it.item || '' : '', name: a.item, unit: a.unit}; }
+
+// استلام الخامة: النقط اللازمة اللي ما اتعلّمش عليها
+function mirMiss(f){ if (!isOwner() || !f.mat || !S.board) return []; const P = mirPts(f.mat).filter(x => x.must), v = (f.mir && f.mir.v) || {}; return P.filter(x => !v[x.id]).map(x => x.text); }
+
+// تحميل المقاولين والمستخلصات والحصر والخامات للشغل من غير نت (مرة كل 6 ساعات)
+async function syncExtra(force){
+  if (S.viewAs || !navigator.onLine || (!force && Date.now() - store.get('syncX', 0) < 6 * 3600e3)) return; const R = role();
+  if (!['owner', 'manager', 'engineer', 'supervisor', 'accountant'].includes(R)) return;
+  const L = []; S.projects.filter(p => p.status === 'جاري').slice(0, 10).forEach(p => { L.push(['kBoard', {project: p.code}], ['tkGet', {project: p.code}]); if (canMoney()) L.push(['ceList', {project: p.code}]); if (typeof siteOK !== 'function' || siteOK()) L.push(['matNeed', {project: p.code, weeks: store.get('mnW', 2)}]); });
+  for (let i = 0; i < L.length; i += 3) { if (!navigator.onLine || !S.session) return; const X = await Promise.all(L.slice(i, i + 3).map(([a, d]) => api(a, d)));
+    L.slice(i, i + 3).forEach(([a, d], j) => { const r = X[j]; if (!r.ok) return; if (a === 'ceList' && r.items) ceKeep(d.project, r);
+      if (a === 'tkGet' && !r.offline && !store.get('tk_' + d.project, null)) store.set('tk_' + d.project, {rows: r.rows, boq: r.boq, mats: r.mats, money: !!r.money}); }); }
+  store.set('syncX', Date.now());
+}
+
+// المكان بيتجهز وانت بتملى الفورمة، فالحفظ ما يستناش
+async function locWarm(){ if (S.locW || (S.locHot && Date.now() - S.locHot.at < 120000)) return; try { if (!navigator.permissions) return; const s = await navigator.permissions.query({name: 'geolocation'}); if (s.state !== 'granted') return; } catch (e) { return; }
+  S.locW = 1; const r = await getLocX(12000); S.locW = 0; if (!r.err) S.locHot = {at: Date.now(), r}; }
+[['attendanceSheet', attendanceSheet], ['eqSheet', eqSheet], ['deliveryForm', deliveryForm]].forEach(([n, f]) => { const g = function(...a){ locWarm(); return f.apply(this, a); };
+  if (n === 'attendanceSheet') attendanceSheet = g; else if (n === 'eqSheet') eqSheet = g; else deliveryForm = g; });
+
+/* ---------- 🛡️ صلاحيات الموبايل ---------- */
+const DP = {
+  loc: {i: '📍', n: 'المكان', q: 'geolocation', w: 'مكان المشروع، والحضور والتوريدات من الموقع', c: 'الموقع الجغرافي', a: 'الموقع'},
+  cam: {i: '📷', n: 'الكاميرا', q: 'camera', w: 'صور الشغل والفواتير والبون', c: 'الكاميرا', a: 'الكاميرا'},
+  mic: {i: '🎤', n: 'المايك', q: 'microphone', w: 'تتكلم بدل ما تكتب', c: 'الميكروفون', a: 'الميكروفون'},
+  ntf: {i: '🔔', n: 'الإشعارات', q: 'notifications', w: 'التنبيهات والتطبيق مقفول', c: 'الإشعارات', a: 'الإشعارات'}
+};
+async function devPermState(){
+  const q = async n => { try { return (await navigator.permissions.query({name: n})).state; } catch (e) { return 'prompt'; } }, o = {}, md = navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+  o.loc = navigator.geolocation ? await q('geolocation') : 'no'; o.cam = md ? await q('camera') : 'no'; o.mic = md ? await q('microphone') : 'no';
+  o.ntf = !('Notification' in window) ? 'no' : Notification.permission === 'denied' ? 'denied' : Notification.permission === 'granted' ? (pushOK() && !pushOn() ? 'half' : 'granted') : 'prompt';
+  store.set('dpSt', o); return o;
+}
+const devPermMiss = () => { const o = store.get('dpSt', null); return o ? ['loc', 'cam', 'mic'].filter(k => o[k] === 'prompt' || o[k] === 'denied') : []; };
+async function devPermAsk(k){
+  try {
+    if (k === 'ntf') { const r = await pushEnable(); if (!r.ok) toast(PUSH_ERR[r.error] || errMsg(r)); }
+    else if (k === 'loc') await getLocX(12000);
+    else { const s = await navigator.mediaDevices.getUserMedia(k === 'cam' ? {video: true} : {audio: true}); s.getTracks().forEach(t => t.stop()); }
+  } catch (e) {}
+}
+async function devPermSheet(focus){
+  const o = await devPermState(); S.dpOpen = 1;
+  const T = {granted: ['✅', 'مسموح'], prompt: ['⚪', 'لسه ما اتسألش'], half: ['🟠', 'مسموحة، بس لسه ما اتفعلتش على الموبايل ده'], denied: ['⛔', 'مقفول'], no: ['➖', 'الموبايل ده مش بيدعمها']};
+  const steps = k => `<div style="font-size:13px;margin-top:8px;border-top:1px solid var(--line);padding-top:8px"><b>كروم مش هيسأل تاني، افتحها بإيدك:</b><ol style="margin:4px 0 0;padding-inline-start:20px;line-height:1.9"><li>كروم ← ⋮ ← الإعدادات ← إعدادات المواقع ← ${DP[k].c} ← <span dir="ltr">${esc(location.host)}</span> ← سماح</li><li>إعدادات الموبايل ← التطبيقات ← ${k === 'ntf' ? 'MEC-APP (أو Chrome)' : 'Chrome'} ← ${k === 'ntf' ? 'الإشعارات' : 'الأذونات ← ' + DP[k].a} ← سماح</li></ol>
+      <div class="row" style="gap:6px;margin-top:6px"><button class="chip" data-dpc="1">📋 انسخ اسم الموقع</button><button class="chip" data-dpr="1">🔄 اتأكد تاني</button></div></div>`;
+  const ask = Object.keys(DP).filter(k => o[k] === 'prompt' || o[k] === 'half');
+  openSheet(`<h3>🛡️ صلاحيات الموبايل</h3><p class="muted" style="font-size:12.5px;margin:0 0 8px">لو حاجة مقفولة التطبيق بيفضل شغال، والحفظ مش بيقف.</p>
+    ${ask.length > 1 ? `<button class="btn gold" id="dpAll" style="margin-bottom:8px">✅ اسمح بالكل</button>` : ''}
+    ${Object.keys(DP).map(k => { const s = T[o[k]] || T.prompt; return `<div class="card" id="dp_${k}" style="padding:10px 12px;margin-bottom:8px;${focus === k ? 'border-color:var(--gold)' : ''}"><div class="row" style="gap:10px"><span style="font-size:22px">${DP[k].i}</span><span style="flex:1;min-width:0"><b>${DP[k].n}</b><small class="muted" style="display:block">${DP[k].w}</small><small>${s[0]} ${s[1]}</small></span>${ask.includes(k) ? `<button class="chip on" data-dpa="${k}">${o[k] === 'half' ? 'فعّلها' : 'اسمح'}</button>` : ''}</div>${o[k] === 'denied' ? steps(k) : ''}</div>`; }).join('')}`);
+  const again = () => devPermSheet(focus);
+  document.querySelectorAll('[data-dpa]').forEach(b => b.onclick = async () => { b.disabled = true; b.textContent = '⏳'; await devPermAsk(b.dataset.dpa); again(); });
+  document.querySelectorAll('[data-dpr]').forEach(b => b.onclick = again);
+  document.querySelectorAll('[data-dpc]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(location.host); toast('اتنسخ ✓'); } catch (e) { toast(location.host); } });
+  if ($('#dpAll')) $('#dpAll').onclick = async () => { $('#dpAll').disabled = true; $('#dpAll').textContent = '⏳'; for (const k of ['ntf', 'loc', 'cam', 'mic']) if (ask.includes(k)) await devPermAsk(k); again(); };
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden || !S.user || S.publicMode) return; const h = $('#sheetBody h3'); if ($('#sheet') && $('#sheet').classList.contains('on') && h && /صلاحيات الموبايل/.test(h.textContent)) devPermSheet(); else devPermState(); });
+if (S.user && !S.publicMode) devPermState().then(() => { if (devPermMiss().length && S.tab === 'home' && !S.project && $('#view') && !$('#suPerm') && !$('#sheet').classList.contains('on')) render(); });
+
 render();
 </script>
 </body>
