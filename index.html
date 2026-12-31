@@ -258,6 +258,10 @@ body.lite *{animation:none!important;transition:none!important}body.lite img{ima
 .exmore{display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:12px 2px;text-align:start}.exmore span{flex:1}.exmore b{color:var(--pri);white-space:nowrap}
 .exh{display:flex;gap:8px;align-items:center;margin-top:12px}.exh select,.exbk{border:0;background:none;color:var(--muted);font:inherit;font-size:13.5px;padding:2px 0}.exn{font-size:24px;font-weight:700;color:var(--ink,#1B2333)}.exic{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;display:flex;align-items:center;justify-content:center;color:var(--pri)}.exic.on{background:#EEF3FA}
 .mrow{display:flex;width:100%;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;padding:13px 0;text-align:start;color:inherit}.mrow:last-child{border-bottom:0}
+.lite{margin-top:12px}.lite>summary{display:flex;gap:8px;align-items:center;list-style:none;cursor:pointer;color:var(--muted);font-size:13px;padding:8px 2px}.lite>summary::-webkit-details-marker,.slim>summary::-webkit-details-marker{display:none}.lite>summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lite>summary b{color:var(--pri);white-space:nowrap}.lite>summary b::after{content:' ▾'}.lite[open]>summary b::after{content:' ▴'}.litB{border:1px solid var(--line);border-radius:14px;padding:4px 12px 14px;background:var(--card)}
+.hint1{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.hint1.op{white-space:normal}
+.slim{margin-top:14px;padding:0 14px}.slim>summary{list-style:none;cursor:pointer;padding:14px 0;font-weight:600;color:var(--pri)}.slim>summary::after{content:'▾';float:left}.slim[open]>summary::after{content:'▴'}.slB{padding-bottom:12px}.slimM{margin:0;padding:0;border-bottom:1px solid var(--line)}.slimM>summary{color:inherit;font-weight:500}.slimM .slB{padding:0 14px 6px 0}
+#view .dsHome small.muted{display:none!important}
 </style>
 </head>
 <body>
@@ -315,8 +319,8 @@ body.lite *{animation:none!important;transition:none!important}body.lite img{ima
 <script>
 'use strict';
 /* ================= إعدادات ثابتة (مفيش أي سر هنا) ================= */
-const APP_VERSION = '0.19.7';
-const APP_NOTES = ["💰 الصرف بقى أخف: المبلغ وفي إيه واحفظ، والباقي في «تفاصيل». و«امسح» واحدة بس.", "⚡ الشاشات بتفتح في ساعتها بآخر بيانات محفوظة، والجديد بيجي وراها لوحده.", "🔗 العهدة: اكتب «وزرة 1500» مصروف، والطلب بتاعها يتقفل لوحده. والمطلوب في مشاريعك بقى ظاهر جوه «عهدتي».", "🌳 WBS: قسّم أي مشروع زي ما تحب، بالشغل وبالمكان، وكل جزء بنسبته.", "🏐 «الكورة عند مين؟»: كل حاجة واقفة، عند مين، ومن كام يوم، وبتوقّف إيه، وزرار للخطوة الجاية.", "📊 «واقفين فين» على اللوحة: نسبة كل أوضة وملاحظاتها، ونسبة الدور كله.", "🌙 المالك: «بكرة على اللوحة»: كل أوضة 🟢 ابدأ، أو 🟠 ناقصها حاجة ومعاها زرارها، أو ⚪ مش دورها. و«خطة بكرة» بتتملي من الخضرا بدوسة.", "🗑️ «إنجاز النهارده» بقى يتمسح للسلة ويرجع، ومعاه كمية المقاول.", "🗑️ المالك يقدر يمسح اللي اتسجل غلط، وبيفضل 30 يوم في ⚙️ ← سلة المسح. اللي عليه دفع ما يتمسحش.", "🔔 المهام والملاحظات بقت توصل للي عليه في الجرس وعلى الموبايل.", "🏗️ الموقع: علّم على اللوحة اللي اتعمل بتاريخه ومين عمله، ومهام وملاحظات وصور، وكل أوضة بحيطانها A B C D.", "🛠️ «اصنع بند»: أي بند بأي وحدة بخاماته وعمالته وتكلفته، ويتحفظ قالب.", "⚠️ وقت حساب المقاول: ملاحظات شغله قدامك، المفتوحة واللي اتقفلت بالصور.", "📐 المسقط بالأبواب والشبابيك والمقاسات.", "📱 المالك: 👥 الفريق بيبيّن مين سامح ومين قافل المكان والكاميرا والمايك والإشعارات على موبايله.", "📐 الحصر: «رحّل للمقايسة» بيرحّل الحصر كله دايمًا (حتى لو فاتح أوضة)، وبيقترح البند، وبينبّه لو الوحدة مختلفة.", "🏢 «انسخ الدور» بينسخ الأوض بأماكنها وأبوابها المشتركة من غير علامات «خلص». وتقدر تمسح دور أو بند عام وترجّعه من «🗑️ الممسوح».", "📦 الخامات: الشكاير والبساتل بعدد صحيح، ومعاها الأطقم والأبواب والشبابيك.", "✓ «اللي خلص»: البند بيظهر مرة واحدة حتى لو فيه كذا باب، ولو الحفظ ما وصلش لجوجل التطبيق بيقولك وبيبعته تاني.", "🎤 «4 ونص» و«3 وربع» بيتحسبوا صح، وإعدادات الحصر بقت واحدة لكل الفريق في المشروع.", "🔄 النسخة الجديدة من التطبيق بتظهر على طول."];
+const APP_VERSION = '0.19.8';
+const APP_NOTES = ["✨ التطبيق كله بقى مختصر: اللي بتكتبه باين الأول، والباقي ورا «تفاصيل».", "💰 الصرف بقى أخف: المبلغ وفي إيه واحفظ، والباقي في «تفاصيل». و«امسح» واحدة بس.", "⚡ الشاشات بتفتح في ساعتها بآخر بيانات محفوظة، والجديد بيجي وراها لوحده.", "🔗 العهدة: اكتب «وزرة 1500» مصروف، والطلب بتاعها يتقفل لوحده. والمطلوب في مشاريعك بقى ظاهر جوه «عهدتي».", "🌳 WBS: قسّم أي مشروع زي ما تحب، بالشغل وبالمكان، وكل جزء بنسبته.", "🏐 «الكورة عند مين؟»: كل حاجة واقفة، عند مين، ومن كام يوم، وبتوقّف إيه، وزرار للخطوة الجاية.", "📊 «واقفين فين» على اللوحة: نسبة كل أوضة وملاحظاتها، ونسبة الدور كله.", "🌙 المالك: «بكرة على اللوحة»: كل أوضة 🟢 ابدأ، أو 🟠 ناقصها حاجة ومعاها زرارها، أو ⚪ مش دورها. و«خطة بكرة» بتتملي من الخضرا بدوسة.", "🗑️ «إنجاز النهارده» بقى يتمسح للسلة ويرجع، ومعاه كمية المقاول.", "🗑️ المالك يقدر يمسح اللي اتسجل غلط، وبيفضل 30 يوم في ⚙️ ← سلة المسح. اللي عليه دفع ما يتمسحش.", "🔔 المهام والملاحظات بقت توصل للي عليه في الجرس وعلى الموبايل.", "🏗️ الموقع: علّم على اللوحة اللي اتعمل بتاريخه ومين عمله، ومهام وملاحظات وصور، وكل أوضة بحيطانها A B C D.", "🛠️ «اصنع بند»: أي بند بأي وحدة بخاماته وعمالته وتكلفته، ويتحفظ قالب.", "⚠️ وقت حساب المقاول: ملاحظات شغله قدامك، المفتوحة واللي اتقفلت بالصور.", "📐 المسقط بالأبواب والشبابيك والمقاسات.", "📱 المالك: 👥 الفريق بيبيّن مين سامح ومين قافل المكان والكاميرا والمايك والإشعارات على موبايله.", "📐 الحصر: «رحّل للمقايسة» بيرحّل الحصر كله دايمًا (حتى لو فاتح أوضة)، وبيقترح البند، وبينبّه لو الوحدة مختلفة.", "🏢 «انسخ الدور» بينسخ الأوض بأماكنها وأبوابها المشتركة من غير علامات «خلص». وتقدر تمسح دور أو بند عام وترجّعه من «🗑️ الممسوح».", "📦 الخامات: الشكاير والبساتل بعدد صحيح، ومعاها الأطقم والأبواب والشبابيك.", "✓ «اللي خلص»: البند بيظهر مرة واحدة حتى لو فيه كذا باب، ولو الحفظ ما وصلش لجوجل التطبيق بيقولك وبيبعته تاني.", "🎤 «4 ونص» و«3 وربع» بيتحسبوا صح، وإعدادات الحصر بقت واحدة لكل الفريق في المشروع.", "🔄 النسخة الجديدة من التطبيق بتظهر على طول."];
 const DEFAULT_EXEC = 'https://script.google.com/macros/s/AKfycbwnuGSvVmsDOeQhQP0NwERUdAPuGeKczGtzsM-vZa5JYeoLzLpGON8kRmPQ1vbO2OcnXQ/exec';
 const LS = 'mec.';
 
@@ -760,7 +764,7 @@ const emptyBox = (i, t) => `<div class="empty">${EMPTY_ART[i] && typeof art === 
 
 function projectCard(p, asDiv, acts){
   const tag = asDiv ? 'div' : 'button';
-  const meta = [p.code, p.short && p.short !== p.name ? p.short : '', p.client, p.type, p.engName ? 'المهندس: ' + p.engName : ''].filter(Boolean).map(esc).join(' · ');
+  const meta = (asDiv ? [p.code, p.short && p.short !== p.name ? p.short : '', p.client, p.type, p.engName ? 'المهندس: ' + p.engName : ''] : [p.client, p.engName]).filter(Boolean).map(esc).join(' · ');
   return `<${tag} class="pc" ${asDiv ? '' : `data-open="${esc(p.code)}"`}>
     <div class="head"><b>${esc(p.name)}</b>${acts || ''}<span class="pill ${STATUS_PILL[p.status] || 'p-info'}">${esc(p.status)}</span></div>
     <div class="meta">${meta}</div>
@@ -1501,7 +1505,7 @@ async function attendanceSheet(code, date){
   const draw = () => {
     const prov = r.rows.filter(x => x.state === 'مبدئي');
     $('#atBody').innerHTML = `
-      ${!r.hasSite ? `<div class="card" style="font-size:13px">المشروع لسه ما اتحددش مكانه، فاليوميات هتتسجل من غير علامة الموقع.</div>` : ''}
+      ${!r.hasSite ? `<div class="card" style="font-size:13px">📍 مكان المشروع لسه مش متسجل.</div>` : ''}
       ${past && !direct ? `<div class="card" style="background:var(--warn-bg);color:var(--warn);font-size:13px">ده يوم فات: أي تغيير هيروح طلب تعديل للمالك أو المهندس.</div>` : ''}
       ${queued.length ? `<div class="card" style="font-size:13px">${ic('cloud')} فيه يوميات مستنية النت عشان تتبعت.</div>` : ''}
       ${prov.length && canConfirm(p) && canRecord() && role() !== 'supervisor2' ? `<button class="btn gold" id="atConf" style="margin-bottom:8px">أكد ${prov.length} يومية مبدئية</button>` : ''}
@@ -3340,7 +3344,7 @@ async function outBox(code, date, att, stRef){
   const L = D ? D.out.filter(o => o.proj === code && o.date === date) : [];
   box.innerHTML = `<div class="card outc"><div class="row" style="gap:8px"><b style="flex:1">📐 إنجاز ${date === ymd(new Date()) ? 'النهارده' : 'اليوم ده'}</b>${canRecord() ? `<button class="chip" id="outAdd" style="background:#EFEBFA;border-color:#CFC4F0">${ic('plus')} سجّل إنجاز</button>` : ''}</div>
     ${['owner','manager','engineer','supervisor'].includes(role()) ? `<button class="more" id="outPlan" style="color:var(--pri);font-size:12.5px;margin-top:4px">🗓️ خطة الأسبوع الجاي</button>` : ''}
-    ${L.length ? L.map(o => `<div class="kdl">${esc(o.name)} <b>${n1(o.qty)} ${esc(o.unit)}</b> <small class="muted">· ${n1(o.wd)} يومية${o.wd ? ' · ' + n1(o.qty / o.wd) + ' للعامل' : ''}</small>${o.done ? ' <span class="pill p-ok" style="padding:0 6px">✅ خلص</span>' : ''}${qMark(o)}${o.q ? '' : trB('out', o.id, o.name + ' ' + n1(o.qty) + ' ' + o.unit)}</div>`).join('') : '<small class="muted">سجّل اللي اتعمل النهارده (محارة 45 م²، سيراميك 30 م²…) عشان الإنتاجية تتحسب.</small>'}</div>`;
+    ${L.length ? L.map(o => `<div class="kdl">${esc(o.name)} <b>${n1(o.qty)} ${esc(o.unit)}</b> <small class="muted">· ${n1(o.wd)} يومية${o.wd ? ' · ' + n1(o.qty / o.wd) + ' للعامل' : ''}</small>${o.done ? ' <span class="pill p-ok" style="padding:0 6px">✅ خلص</span>' : ''}${qMark(o)}${o.q ? '' : trB('out', o.id, o.name + ' ' + n1(o.qty) + ' ' + o.unit)}</div>`).join('') : '<small class="muted">اتعمل إيه النهارده؟</small>'}</div>`;
   if ($('#outPlan')) $('#outPlan').onclick = () => planSheet(code);
   if ($('#outAdd')) $('#outAdd').onclick = () => { if (stRef) S.atDraft = {k: code + '|' + date, st: JSON.parse(JSON.stringify(stRef))};
     outputForm(code, date, att.map(a => Object.assign({}, a, {st: stRef && stRef[a.code] ? stRef[a.code].st : a.st}))); };
@@ -4904,7 +4908,7 @@ const fPill = st => `<span class="pill ${/مقبول$|مقفول|وافق|اتن
 .sbd{background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:10px;margin-bottom:10px}
 .sr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #EEF1F4}.sr:last-child{border-bottom:0}
 .gr{display:grid;grid-template-columns:96px 1fr;gap:6px;align-items:center;margin:6px 0;font-size:12.5px}
-.gtr{position:relative;height:18px;background:#EEF1F4;border-radius:4px}.gpl{position:absolute;top:2px;height:6px;background:#B4B2A9;border-radius:3px}.gac{position:absolute;top:10px;height:6px;border-radius:3px}
+.gtr{position:relative;overflow:hidden;height:18px;background:#EEF1F4;border-radius:4px}.gpl{position:absolute;top:2px;height:6px;background:#B4B2A9;border-radius:3px}.gac{position:absolute;top:10px;height:6px;border-radius:3px}
 .gnow{position:absolute;top:-2px;bottom:-2px;width:2px;background:#E24B4A}
 .wg{display:grid;gap:2px;align-items:center;font-size:11px}.wc{height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px}
 .cols4{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}.col4{flex:0 0 78%;scroll-snap-align:start;background:#F3F6FA;border-radius:12px;padding:8px}
@@ -10031,17 +10035,17 @@ setInterval(() => { const q = store.get('plGo', ''); if (!q || !S.user || !S.ses
 .sxc{min-width:170px;background:#F3F6FA;border-radius:12px;padding:8px}.sxc.on{outline:2px solid var(--gold)}.sxk{background:#fff;border-radius:10px;padding:8px;margin-top:6px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.1);user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}.sxk small{display:block}.sxg{position:fixed;z-index:70;opacity:.92;pointer-events:none;transform:rotate(-2deg)}.sxr{user-select:none;-webkit-user-select:none;cursor:pointer}.wlb{width:calc(50% - 3px);background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center}.wlb img{display:block;width:100%;height:74px;object-fit:contain;pointer-events:none}`; document.head.appendChild(s); })();
 
 /* ================= 0.18.5: 🗑️ المسح وسلة المسح (المالك بس) ================= */
-const trOn = () => isOwner() && !S.viewAs;
+const trOn = () => (isOwner() || !!(S.board && S.board.own && ['manager', 'engineer', 'supervisor', 'supervisor2', 'accountant'].includes(role()))) && !S.viewAs;   // نسخة 71: كل واحد يمسح اللي سجّله
 const trB = (k, id, l) => trOn() && id ? `<button class="more" data-trk="${esc(k)}" data-tri="${esc(id)}" data-trl="${esc(l)}" aria-label="امسح ${esc(l)}" style="color:var(--bad);padding:4px 6px">🗑️</button>` : '';
 const trBig = (k, id, l) => trOn() && id ? `<button class="btn ghost" data-trk="${esc(k)}" data-tri="${esc(id)}" data-trl="${esc(l)}" style="margin-top:8px;color:var(--bad)">🗑️ امسح</button>` : '';
 const trErr = r => r.error === 'trashNo' ? r.why : r.error === 'unknown' ? 'المسح لسه ما اتركّبش في جوجل (ملف Trash.gs)' : errMsg(r);
 async function trDel(b){
   const k = b.dataset.trk, id = b.dataset.tri, l = b.dataset.trl, re = S.trRe; if (b.disabled) return;
   if (!navigator.onLine) { toast('المسح محتاج نت'); return; }
-  if (!confirmBox('تمسح «' + l + '»؟\nهيفضل في سلة المسح 30 يوم وتقدر ترجّعه.')) return;
+  if (!confirmBox('تمسح «' + l + '»؟')) return;
   busy(b, true); const r = await api('trashDel', {kind: k, id}); if (b.isConnected) busy(b, false);
   if (!r.ok) { if (r.error === 'trashNo') trWhy(l, r.why, re); else toast(trErr(r)); return; }
-  buzz(15); toast('اتمسح ✓ وموجود في السلة 30 يوم'); if (k === 'out') trOut(id); trFresh(); if (['L', 'C', 'S', 'E'].includes(k)) { delete (S.people || {})[k]; peopleSheet(k); } else if (re) re(); }
+  buzz(15); toast('اتمسح ✓'); if (k === 'out') trOut(id); trFresh(); if (['L', 'C', 'S', 'E'].includes(k)) { delete (S.people || {})[k]; peopleSheet(k); } else if (re) re(); }
 function trWhy(l, why, re){ openSheet(`<h3>🔒 ما ينفعش يتمسح</h3><div class="card" style="padding:12px;line-height:1.9"><b>${esc(l)}</b><br>${esc(why)}</div><button class="btn ghost" id="twB" style="margin-top:10px">رجوع</button>`); $('#twB').onclick = () => re ? re() : closeSheet(); }
 function trFresh(){ boardSoon(); }
 function trOut(id){ if (S.siteLog) { if (id) S.siteLog.out = (S.siteLog.out || []).filter(o => o.id !== id); else S.siteLog.at = 0; } }
@@ -10377,6 +10381,77 @@ SWR_F.forEach(n => { const f = window[n]; if (typeof f !== 'function') return;
     return r; }; });
 $('#sheet').addEventListener('click', e => { if (S.swr && !e.target.closest('#swrB')) S.swr.used = true; }, true);
 $('#sheet').addEventListener('input', () => { if (S.swr) S.swr.used = true; }, true);
+
+/* ================= 0.19.8: مختصر — اللي بيتكتب الأول، والباقي ورا «تفاصيل» ================= */
+// لكل فورمة (بزرار الحفظ بتاعها): إيه اللي يفضل باين. الباقي بيتنقل زي ما هو تحت الزرار، بنفس الخانات والحفظ
+const LITE = {
+  '#fSave': {keep: ['#fName', '#fType', '#fClient', '#fCPhone']},
+  '#aGo': {keep: ['#aName', '#aPhone', '#aRole']},
+  '#xSave': {keep: ['#xName', '#xTrade', '#xPhones', '#xWage', '#xGoods', '#xEtype', '#xUnit', '#xRate']},
+  '#tuGo': {keep: ['#tuAmt']}, '#mvGo': {keep: ['#mvAmt'], also: () => /خصم/.test($('#sheetBody h3').textContent) ? ['#mvNote'] : []}, '#kpGo': {keep: ['#kpA']},
+  '#dlSave': {keep: ['#dlSupQ', '#dlMat', '[data-un]', '#dlPrice'], hide: ['#dlBon', '#dlVoice']},
+  '#eqSave': {keep: ['[data-trk]', '#eqAdd', '.card'], hide: ['#eqVoice', '#eqRecv', '[data-rv]']},
+  '#sdGo': {keep: ['#sdR']}, '#iSave': {keep: ['#iName', '#iSec', '#iUnit']},
+  '#ofGo': {keep: ['#ofN', '[data-or]', '[data-obq]', '#ofQ', '[data-okc]']},
+  '#ifGo': {keep: ['#ifT'], tail: ['#ifGoT']},
+  '#coGo': {keep: ['#coT', '#coD', '#coP1'], hide: ['[data-cg]']},
+  '#rqGo': {keep: ['#rqL', '#rqAdd', '[data-rn]'], hide: ['#rqTx', '#rqPar'], hid: () => $('#rqP') && $('#rqP').value ? ['#rqP'] : []},
+  '#byGo': {keep: ['#byPh', '#byL', '#byAdd', '#byAmt', '[data-bp]'], tail: ['.sline'], hid: () => $('#byP') && $('#byP').value ? ['#byP'] : [], also: () => [document.querySelector('[data-bp].on') && /آجل/.test(document.querySelector('[data-bp].on').textContent) ? '#bySup' : ''].filter(Boolean)},
+  '#kaGo': {keep: ['#kaC', '#kaB', '#kaQ'], hide: ['#kaS', '.tgrow', '#kaF']},
+  '#ceGo': {keep: ['#ceA'], also: () => $('#ceA') && Number($('#ceA').value) > 0 && !$('#ceA').dataset.nw ? ['#ceP', '#ceD'] : []},
+  '#xaGo': {keep: ['#xaW', '#xaD']}, '#nsGo': {keep: ['#nsT', '#nsTo', '#nsX']},
+  '#tfGo': {keep: ['#tfT', '#tfW', '[data-tfz]'], hide: ['#tfM']},
+  '#atSave': {keep: ['*'], hide: ['#atNote'], tail: ['#atReq', '#atExp'], n: 'المزيد'}
+};
+// فلاتر وأدوات في شاشات العرض
+const LITE_F = [['#kmProj', ['#kmProj', '#kmAsk'], 'فلاتر'], ['#xB', ['[data-xv]', '[data-xf="st"]', '#xQ'], 'بحث وفلاتر']];
+const liteVals = d => { const out = []; d.querySelectorAll('select,input,textarea,.chip.on').forEach(e => { let v = '';
+    if (e.tagName === 'SELECT') v = e.value ? (e.selectedOptions[0] || {}).textContent : ''; else if (e.tagName === 'BUTTON') v = e.textContent; else if (e.type === 'checkbox') v = e.checked ? (e.closest('label') || {textContent: ''}).textContent : ''; else if (!['file', 'search'].includes(e.type)) v = e.value;
+    v = String(v || '').trim().replace(/\s+/g, ' '); if (v && !/^[—-]/.test(v) && !/^(من غير|كل )/.test(v)) out.push(v.length > 20 ? v.slice(0, 19) + '…' : v); }); return out.slice(0, 3).join(' · '); };
+function liteBox(key, n){ const d = document.createElement('details'); d.className = 'lite'; d.dataset.lk = key; d.innerHTML = `<summary><span></span><b>${n}</b></summary><div class="litB"></div>`; S.lite = S.lite || {}; d.open = !!S.lite[key];
+  const say = () => { d.querySelector('summary span').textContent = d.open ? '' : liteVals(d.querySelector('.litB')); }; d.addEventListener('toggle', () => { S.lite[key] = d.open; say(); }); d.firstElementChild.addEventListener('click', () => { S.lite[key] = !d.open; }); d.liteSay = say; return d; }
+function liteForm(q, c){
+  const go = document.querySelector('#sheetBody ' + q); if (!go) return; let top = go; while (top.parentElement && top.parentElement.id !== 'sheetBody' && !top.parentElement.id) top = top.parentElement;
+  const host = top.parentElement; if (!host) return; let d = host.querySelector(':scope > details.lite[data-lk="' + q + '"]');
+  const keep = c.keep.concat(c.also ? c.also() : []), hide = (c.hide || []).concat(c.hid ? c.hid() : []), has = (e, s) => s === '*' || e.matches(s) || !!e.querySelector(s), any = (e, L) => (L || []).some(s => has(e, s));
+  const mv = []; let G = null; const end = () => { if (G && !G.some(e => any(e, keep) && !any(e, hide))) mv.push(...G); else if (G) G.forEach((e, i) => { if (any(e, hide)) { if (i && G[i - 1].matches('label.f') && !mv.includes(G[i - 1])) mv.push(G[i - 1]); mv.push(e); } }); G = null; };
+  for (const e of [...host.children]) { if (e === top) break;
+    if (e.matches('.sheetX,h3,datalist,.err,.lite,.bad') || (e.id && !e.textContent.trim() && !e.children.length && e.tagName === 'DIV')) continue;
+    if (e.matches('label.f,h4')) { end(); G = [e]; continue; }
+    if (G) G.push(e); else if (!any(e, keep) || any(e, hide)) mv.push(e); }
+  end(); const tl = (c.tail || []).map(s => host.querySelector(':scope > ' + s)).filter(Boolean); if (!mv.length && !tl.length) { if (d) d.liteSay(); return; }
+  if (!d) { d = liteBox(q, c.n || 'تفاصيل'); let p = top; while (p.nextElementSibling && p.nextElementSibling.matches('.sline')) p = p.nextElementSibling; p.after(d); }
+  mv.concat(tl).forEach(e => d.lastElementChild.append(e)); d.liteSay();
+  // غلط في خانة مستخبية: التفاصيل تتفتح لوحدها
+  if (!go.dataset.lt) { go.dataset.lt = 1; go.addEventListener('click', () => { const chk = () => { const er = [...host.querySelectorAll('.err')].find(x => x.textContent.trim()); if (!er || !d.isConnected || d.open) return; const t = er.textContent; if ([...d.querySelectorAll('label.f')].some(l => { const w = l.textContent.replace(/[*()]/g, '').trim().split(/\s+/)[0].replace(/^ال/, ''); return w.length > 2 && t.includes(w); }) || ![...host.querySelectorAll('input.in,textarea.in')].some(i => !d.contains(i) && !i.value)) d.open = true; }; setTimeout(chk, 60); setTimeout(chk, 2500); }); }
+}
+function liteFilt([at, L, n]){ if (!document.querySelector('#sheetBody ' + at)) return; const E = [...new Set(L.map(s => document.querySelector('#sheetBody ' + s)).filter(e => e && !e.closest('.lite')).map(e => e.closest('.kgrid') || e.closest('.chips') || e.closest('.row') || e))]; if (!E.length) return;
+  const old = document.querySelector('#sheetBody details.lite[data-lk="' + at + '"]'); if (old) return; const d = liteBox(at, n); E[0].before(d); E.forEach(e => d.lastElementChild.append(e)); d.liteSay(); }
+// سطور الشرح الطويلة: سطر واحد، والدوسة تفتحه
+function liteHints(){ document.querySelectorAll('#sheetBody > p.muted,#sheetBody > small.muted,#sheetBody > div[id] > p.muted,#sheetBody > div[id] > small.muted,#sheetBody .litB > p.muted,#sheetBody .litB > small.muted').forEach(e => { if (e.dataset.h || e.id || e.querySelector('button,a,input,select')) return; e.dataset.h = 1; if (e.textContent.trim().length > 48) e.classList.add('hint1'); }); }
+document.addEventListener('click', e => { const h = e.target.closest && e.target.closest('.hint1'); if (h) h.classList.toggle('op'); });
+let liteBusy = false;
+function liteRun(){ if (liteBusy) return; liteBusy = true; try { for (const q in LITE) if (document.querySelector('#sheetBody ' + q)) liteForm(q, LITE[q]); LITE_F.forEach(liteFilt); liteHints(); } catch (x) { console.warn(x); } liteBusy = false; liteOb.takeRecords(); }
+const liteOb = new MutationObserver(liteRun); liteOb.observe($('#sheetBody'), {childList: true, subtree: true});
+$('#sheetBody').addEventListener('change', e => { const d = e.target.closest('details.lite'); if (d) d.liteSay(); });
+{ const _cl = closeSheet; closeSheet = function(){ S.lite = {}; return _cl.apply(this, arguments); }; $('#scrim').onclick = closeSheet; }
+/* ---------- الرئيسية وصفحة المشروع والمزيد ---------- */
+const slimBox = (key, n, els) => { els = els.filter(Boolean); if (!els.length) return null; const d = document.createElement('details'); d.className = 'slim card'; d.innerHTML = `<summary>${n}</summary><div class="slB"></div>`; els[0].before(d); els.forEach(e => d.lastElementChild.append(e)); d.open = !!(S.slim || {})[key]; d.addEventListener('toggle', () => { (S.slim = S.slim || {})[key] = d.open; }); return d; };
+const MORE_G = [['💰 الفلوس', /المستحقات|^العهد|تقرير المحاسب|قيمة الخامات|الموردين والهالك|كل الطلبات|عهدتي|^الصرف|تستاهل نظرة/], ['👥 الناس والمعدات', /^العمال|^المقاولين|^الموردين$|^المعدات|الفريق والصلاحيات/], ['📊 التقارير والورق', /كام جالي|التقرير الأسبوعي|سجل نماذج|نماذج الورق|لوحة المالك|توريدات ناقصها/], ['🧰 أدوات ومكتبة', /المكتبة|حاسبة|بنود الشركة|تحويل الوحدات|دفتري|الدليل|تنبيهات الانتهاء/]];
+function slimPage(){
+  const v = $('#view'); if (!v || S.publicMode) return; const kids = () => [...v.children], sec = t => { const h = [...v.querySelectorAll(':scope > h2.sec')].find(x => t.test(x.textContent)); if (!h) return []; const L = [h]; let n = h.nextElementSibling; while (n && !n.matches('h2.sec,details')) { L.push(n); n = n.nextElementSibling; } return L; };
+  const news = v.querySelector('.news ul'); if (news) [...news.children].slice(2).forEach(e => e.remove());
+  if (S.tab === 'home' && !S.project) {
+    const g = v.querySelector('[data-gp]'), L = [...sec(/آخر دخول/), ...sec(/ملاحظة سريعة/)].concat(kids().filter(e => !e.matches('h2,.news') && /دفتري/.test(e.textContent) && e.textContent.length < 160)); if (g) g.closest('.chips').remove();
+    const d = slimBox('home', 'المزيد', L); if (d) v.append(d);
+  } else if (S.project && v.querySelector('.grid [data-sec]')) {
+    const w = v.querySelector(':scope > [data-wbs]'), b = v.querySelector(':scope > [data-ball]'); if (w && b) { const r = document.createElement('div'); r.className = 'row'; r.style.cssText = 'gap:8px;margin-top:8px'; w.before(r); [w, b].forEach(x => { x.style.marginTop = 0; x.style.flex = 1; r.append(x); }); }
+    const L = ['#lifeBtn', '#swP', '#hereBtn', '#editProj', '[data-psx]', '[data-go="hidep"]', '[data-x16="delReq"]'].map(s => v.querySelector(':scope > ' + s)).concat(sec(/ملاحظات سريعة/)); const d = slimBox('proj', '⚙️ بيانات وإعدادات المشروع', L); if (d) v.append(d);
+  } else if (S.tab === 'more' && !S.project) {
+    const c = v.querySelector('.card'); if (!c) return; const B = [...c.querySelectorAll(':scope > button.mi')]; MORE_G.forEach(([n, re]) => { const L = B.filter(b => b.parentElement === c && re.test(b.textContent.replace(/^[^\u0600-\u06FF]+/, '').trim())); if (L.length > 1) { const d = slimBox('m' + n, n, L); d.classList.remove('card'); d.classList.add('slimM'); } });
+  }
+}
+{ const _r = render; render = function(){ const x = _r.apply(this, arguments); try { slimPage(); } catch (e) { console.warn(e); } return x; }; }
 
 render();
 </script>
