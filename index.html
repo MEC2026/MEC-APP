@@ -319,8 +319,8 @@ body.lite *{animation:none!important;transition:none!important}body.lite img{ima
 <script>
 'use strict';
 /* ================= إعدادات ثابتة (مفيش أي سر هنا) ================= */
-const APP_VERSION = '0.19.8';
-const APP_NOTES = ["✨ التطبيق كله بقى مختصر: اللي بتكتبه باين الأول، والباقي ورا «تفاصيل».", "💰 الصرف بقى أخف: المبلغ وفي إيه واحفظ، والباقي في «تفاصيل». و«امسح» واحدة بس.", "⚡ الشاشات بتفتح في ساعتها بآخر بيانات محفوظة، والجديد بيجي وراها لوحده.", "🔗 العهدة: اكتب «وزرة 1500» مصروف، والطلب بتاعها يتقفل لوحده. والمطلوب في مشاريعك بقى ظاهر جوه «عهدتي».", "🌳 WBS: قسّم أي مشروع زي ما تحب، بالشغل وبالمكان، وكل جزء بنسبته.", "🏐 «الكورة عند مين؟»: كل حاجة واقفة، عند مين، ومن كام يوم، وبتوقّف إيه، وزرار للخطوة الجاية.", "📊 «واقفين فين» على اللوحة: نسبة كل أوضة وملاحظاتها، ونسبة الدور كله.", "🌙 المالك: «بكرة على اللوحة»: كل أوضة 🟢 ابدأ، أو 🟠 ناقصها حاجة ومعاها زرارها، أو ⚪ مش دورها. و«خطة بكرة» بتتملي من الخضرا بدوسة.", "🗑️ «إنجاز النهارده» بقى يتمسح للسلة ويرجع، ومعاه كمية المقاول.", "🗑️ المالك يقدر يمسح اللي اتسجل غلط، وبيفضل 30 يوم في ⚙️ ← سلة المسح. اللي عليه دفع ما يتمسحش.", "🔔 المهام والملاحظات بقت توصل للي عليه في الجرس وعلى الموبايل.", "🏗️ الموقع: علّم على اللوحة اللي اتعمل بتاريخه ومين عمله، ومهام وملاحظات وصور، وكل أوضة بحيطانها A B C D.", "🛠️ «اصنع بند»: أي بند بأي وحدة بخاماته وعمالته وتكلفته، ويتحفظ قالب.", "⚠️ وقت حساب المقاول: ملاحظات شغله قدامك، المفتوحة واللي اتقفلت بالصور.", "📐 المسقط بالأبواب والشبابيك والمقاسات.", "📱 المالك: 👥 الفريق بيبيّن مين سامح ومين قافل المكان والكاميرا والمايك والإشعارات على موبايله.", "📐 الحصر: «رحّل للمقايسة» بيرحّل الحصر كله دايمًا (حتى لو فاتح أوضة)، وبيقترح البند، وبينبّه لو الوحدة مختلفة.", "🏢 «انسخ الدور» بينسخ الأوض بأماكنها وأبوابها المشتركة من غير علامات «خلص». وتقدر تمسح دور أو بند عام وترجّعه من «🗑️ الممسوح».", "📦 الخامات: الشكاير والبساتل بعدد صحيح، ومعاها الأطقم والأبواب والشبابيك.", "✓ «اللي خلص»: البند بيظهر مرة واحدة حتى لو فيه كذا باب، ولو الحفظ ما وصلش لجوجل التطبيق بيقولك وبيبعته تاني.", "🎤 «4 ونص» و«3 وربع» بيتحسبوا صح، وإعدادات الحصر بقت واحدة لكل الفريق في المشروع.", "🔄 النسخة الجديدة من التطبيق بتظهر على طول."];
+const APP_VERSION = '0.19.9';
+const APP_NOTES = ["↩️ زرار الرجوع بقى يرجّعك خطوة لورا في كل الشاشات، مش يقفل النافذة كلها. و✕ بتقفل الكل.", "⚡ التطبيق بيفتح على طول من الموبايل من غير ما يستنى النت.", "✨ التطبيق كله بقى مختصر: اللي بتكتبه باين الأول، والباقي ورا «تفاصيل».", "💰 الصرف بقى أخف: المبلغ وفي إيه واحفظ، والباقي في «تفاصيل». و«امسح» واحدة بس.", "⚡ الشاشات بتفتح في ساعتها بآخر بيانات محفوظة، والجديد بيجي وراها لوحده.", "🔗 العهدة: اكتب «وزرة 1500» مصروف، والطلب بتاعها يتقفل لوحده. والمطلوب في مشاريعك بقى ظاهر جوه «عهدتي».", "🌳 WBS: قسّم أي مشروع زي ما تحب، بالشغل وبالمكان، وكل جزء بنسبته.", "🏐 «الكورة عند مين؟»: كل حاجة واقفة، عند مين، ومن كام يوم، وبتوقّف إيه، وزرار للخطوة الجاية.", "📊 «واقفين فين» على اللوحة: نسبة كل أوضة وملاحظاتها، ونسبة الدور كله.", "🌙 المالك: «بكرة على اللوحة»: كل أوضة 🟢 ابدأ، أو 🟠 ناقصها حاجة ومعاها زرارها، أو ⚪ مش دورها. و«خطة بكرة» بتتملي من الخضرا بدوسة.", "🗑️ «إنجاز النهارده» بقى يتمسح للسلة ويرجع، ومعاه كمية المقاول.", "🗑️ المالك يقدر يمسح اللي اتسجل غلط، وبيفضل 30 يوم في ⚙️ ← سلة المسح. اللي عليه دفع ما يتمسحش.", "🔔 المهام والملاحظات بقت توصل للي عليه في الجرس وعلى الموبايل.", "🏗️ الموقع: علّم على اللوحة اللي اتعمل بتاريخه ومين عمله، ومهام وملاحظات وصور، وكل أوضة بحيطانها A B C D.", "🛠️ «اصنع بند»: أي بند بأي وحدة بخاماته وعمالته وتكلفته، ويتحفظ قالب.", "⚠️ وقت حساب المقاول: ملاحظات شغله قدامك، المفتوحة واللي اتقفلت بالصور.", "📐 المسقط بالأبواب والشبابيك والمقاسات.", "📱 المالك: 👥 الفريق بيبيّن مين سامح ومين قافل المكان والكاميرا والمايك والإشعارات على موبايله.", "📐 الحصر: «رحّل للمقايسة» بيرحّل الحصر كله دايمًا (حتى لو فاتح أوضة)، وبيقترح البند، وبينبّه لو الوحدة مختلفة.", "🏢 «انسخ الدور» بينسخ الأوض بأماكنها وأبوابها المشتركة من غير علامات «خلص». وتقدر تمسح دور أو بند عام وترجّعه من «🗑️ الممسوح».", "📦 الخامات: الشكاير والبساتل بعدد صحيح، ومعاها الأطقم والأبواب والشبابيك.", "✓ «اللي خلص»: البند بيظهر مرة واحدة حتى لو فيه كذا باب، ولو الحفظ ما وصلش لجوجل التطبيق بيقولك وبيبعته تاني.", "🎤 «4 ونص» و«3 وربع» بيتحسبوا صح، وإعدادات الحصر بقت واحدة لكل الفريق في المشروع.", "🔄 النسخة الجديدة من التطبيق بتظهر على طول."];
 const DEFAULT_EXEC = 'https://script.google.com/macros/s/AKfycbwnuGSvVmsDOeQhQP0NwERUdAPuGeKczGtzsM-vZa5JYeoLzLpGON8kRmPQ1vbO2OcnXQ/exec';
 const LS = 'mec.';
 
@@ -1691,13 +1691,16 @@ async function syncAll(force, prog){
     if (money) ['L','E','S'].forEach(t => { const x = r1[3 + T.indexOf(t)];
       ((x && x.ok && x.items) || []).filter(w => w.status !== 'مستني تأكيد' && !w.mergedInto && (isBoss() || R === 'accountant' || !w.project || codes.some(c => String(w.project).indexOf(c) >= 0)))
         .slice(0, 60).forEach(w => more.push({action: 'workerAccount', code: w.code})); });
-    for (let i = 0; i < more.length && !stop; i += 20) { if (!navigator.onLine) break; await sendB(more.slice(i, i + 20)); }
+    // حسابات كل واحد لوحده (عشان من غير نت): مرة كل ساعة كفاية، والحساب نفسه بيتجاب جديد لما يتفتح
+    const deep = force === true || Date.now() - store.get('deepAt', 0) > 3600000;
+    for (let i = 0; deep && i < more.length && !stop; i += 20) { if (!navigator.onLine) break; await sendB(more.slice(i, i + 20)); }
+    if (deep && !stop) store.set('deepAt', Date.now());
     if (!stop) { store.set('syncAt', Date.now()); store.set('syncN', n); store.set('syncFail', fail); }
     if (!stop) await syncExtra(force);
     offBar(); return n;
   } finally { syncing = false; }
 }
-addEventListener('online', () => setTimeout(async () => { await flushOut(); syncAll(true); }, 1500));
+addEventListener('online', () => setTimeout(async () => { await flushOut(); syncAll('base'); }, 1500));
 addEventListener('offline', () => offBar());
 setInterval(() => syncAll(false), 10 * 60000);
 function syncInfo(){ const at = store.get('syncAt', 0); if (!at) return 'لسه ما نزلش ولا مرة.';
@@ -5875,7 +5878,7 @@ function navAfterRender(){
   if (!NAV.started) { NAV.started = true; history.replaceState({mec: 1, root: 1}, ''); history.pushState({mec: 1, tab: 'home', project: ''}, ''); if (k !== 'home|') history.pushState(navState(), ''); NAV.last = k; }
   else if (k !== NAV.last) {
     NAV.scroll[NAV.last] = NAV.lastY || 0;
-    if (!NAV.popping) history.pushState(navState(), '');
+    if (!NAV.popping) { history.pushState(navState(), ''); NAV.sh = 0; }
     NAV.last = k; const m = document.querySelector('main'); if (m) { m.classList.remove('vin'); void m.offsetWidth; m.classList.add('vin'); }
   }
   try { if (navigator.setAppBadge) { const n = typeof unreadCount === 'function' ? unreadCount() : 0; n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch (e) {}
@@ -5890,18 +5893,18 @@ function navCloseTop(){
   if ($('#bioLock')) return true;
   if ($('#bigN')) { const x = $('#bigX'); if (x) x.click(); else $('#bigN').remove(); return true; }
   if ($('#wkOv')) { const x = $('#wkX'); if (x) x.click(); else $('#wkOv').remove(); return true; }
-  if ($('#sheet') && $('#sheet').classList.contains('on')) { sheetLeave(); return true; }
+  if ($('#sheet') && $('#sheet').classList.contains('on')) { sheetLeave(1); return true; }
   if ($('#pv')) { if (PV.tool) pvTool(''); else pvClose(); return true; }
   return false;
 }
 // الفورمة المتملية نصها: «تحفظها مسودة؟»
-function sheetLeave(){
-  const body = $('#sheetBody');
-  if (!S.sheetDirty) { closeSheet(); return; }
+function sheetLeave(step){
+  const body = $('#sheetBody'), out = () => step ? sheetBack() : closeSheet(new Event('x'));
+  if (!S.sheetDirty) { out(); return; }
   const ak = [...body.querySelectorAll('[data-ak]')].filter(e => String(e.value || '').trim());
   navDialog(ak.length ? 'تحفظها مسودة؟' : 'تخرج من غير حفظ؟', ak.length ? 'اللي كتبته هيفضل محفوظ لما ترجع تفتحها' : 'اللي كتبته في الفورمة دي هيضيع',
-    ak.length ? [['💾 احفظ مسودة', () => closeSheet()], ['🗑️ امسح', () => { ak.forEach(e => store.del('ak.' + e.dataset.ak)); closeSheet(); }], ['كمّل', null]]
-      : [['اخرج', () => closeSheet()], ['كمّل', null]]);
+    ak.length ? [['💾 احفظ مسودة', () => out()], ['🗑️ امسح', () => { ak.forEach(e => store.del('ak.' + e.dataset.ak)); out(); }], ['كمّل', null]]
+      : [[step && BK.stk.length ? 'ارجع' : 'اخرج', () => out()], ['كمّل', null]]);
 }
 function navDialog(t, sub, btns){
   const d = document.createElement('div'); d.id = 'navDlg'; d.className = 'navdlg';
@@ -5912,15 +5915,17 @@ function navDialog(t, sub, btns){
 }
 addEventListener('popstate', e => {
   if (!S.user || S.publicMode || NAV.exiting) return;
-  if (navCloseTop()) { history.pushState(navState(), ''); return; }
-  const st = e.state || {};
+  const st = e.state || {}, here = !!st.mec && !st.root && (st.tab || 'home') === (S.tab || 'home') && (st.project || '') === (S.project || '');
+  if (here) NAV.sh = st.sh || 0;   // لسه في نفس الصفحة: الخطوة دي كانت بتاعة النافذة
+  if (navCloseTop()) { if (!here) { history.pushState(navState(), ''); NAV.sh = 0; } return; }
+  if (here) { history.back(); return; }   // خطوة قديمة لنافذة اتقفلت بـ ✕
   if (st.root || !st.mec) {
     if (Date.now() - NAV.exitAt < 2000) { NAV.exiting = true; history.back(); return; }
-    NAV.exitAt = Date.now(); toast('دوس رجوع تاني للخروج'); history.pushState({mec: 1, tab: 'home', project: ''}, '');
+    NAV.exitAt = Date.now(); toast('دوس رجوع تاني للخروج'); history.pushState({mec: 1, tab: 'home', project: ''}, ''); NAV.sh = 0;
     if (S.tab !== 'home' || S.project) { NAV.popping = true; S.tab = 'home'; S.project = null; render(); NAV.popping = false; }
     return;
   }
-  NAV.popping = true; S.tab = st.tab || 'home'; S.project = st.project || null; render(); NAV.popping = false;
+  NAV.popping = true; S.tab = st.tab || 'home'; S.project = st.project || null; render(); NAV.popping = false; NAV.sh = st.sh || 0;
   const y = NAV.scroll[navKey()] || 0; requestAnimationFrame(() => scrollTo(0, y));
 });
 
@@ -5953,7 +5958,7 @@ function enhanceSheet(root){
   addEventListener('touchend', async () => { if (y0 == null) return; const go = dy > 90; y0 = null; ind.style.transform = ''; ind.style.opacity = 0; if (!go) return;
     if (!navigator.onLine) { toast('📴 مفيش نت، البيانات من آخر تحديث'); return; }
     ind.classList.add('spin'); ind.style.opacity = 1; buzz(10);
-    try { await syncAll(true); if (typeof board === 'function' && typeof siteOK === 'function' && siteOK()) await board(true); } catch (e) {}
+    try { await syncAll('base'); if (typeof board === 'function' && typeof siteOK === 'function' && siteOK()) await board(true); } catch (e) {}
     ind.classList.remove('spin'); ind.style.opacity = 0; render(); toast('اتحدّث ✓'); });
 })();
 
@@ -9299,6 +9304,7 @@ if ('serviceWorker' in navigator) {
   /* نسخة جديدة اتنزلت: شريط «حدّث» */
   const hadCtl = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadCtl || $('#updBar')) return;
+    if (performance.now() < 15000 && !$('#sheet').classList.contains('on') && !typing()) { location.reload(); return; }   // لسه فاتح: النسخة الجديدة على طول
     document.body.insertAdjacentHTML('beforeend', `<div class="upd" id="updBar">${ic('sparkle')}<span style="flex:1">نزلت نسخة جديدة من التطبيق</span><button class="pill p-info" id="updGo">حدّث دلوقتي</button></div>`);
     $('#updGo').onclick = () => location.reload(); });
   navigator.serviceWorker.register('sw.js').then(reg => { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); }); }).catch(() => {});
@@ -10261,7 +10267,7 @@ const wbHead = (X, t, id) => { const n = id && wbN(X, id), U = n ? wbUp(X, n) : 
 async function wbSheet(code, t, id, o){ o = o || {}; t = t || store.get('wbT', 'w'); const H = `<h3>🌳 WBS · ${esc(pName(code))}</h3>`; if (!WBX[code] || o.force) openSheet(H + '<div class="muted">بيحمّل…</div>'); const X = await wbLoad(code, o.force); if (X.err) { openSheet(H + `<div class="card">${esc(X.err)}</div>`); return; } if ((WBX[code] && o.force) && !/WBS/.test(($('#sheetBody h3') || {}).textContent || '')) return;
   store.set('wbT', t); if (id && !wbN(X, id)) id = ''; let ks = wbKids(X, t, id); if (!o.exact) { let k = 0; while (ks.length === 1 && k++ < 12 && wbKids(X, t, ks[0].id).length) { id = ks[0].id; ks = wbKids(X, t, id); } }   // الطبقة اللي فيها خانة واحدة بتتخطى
   if (id && !ks.length && !o.exact) return wbLeafSheet(code, id); const me = id ? wbCalc(X, wbN(X, id)) : wbSum(X, ks), can = wbOk('wbBuild'), LO = wbLoose(X), re = x => wbSheet(code, t, x === undefined ? id : x, {exact: 1});
-  openSheet(`${H}${wbHead(X, t, id)}${ks.length ? `<div class="card" style="padding:10px 12px"><div class="row"><b style="font-size:24px;flex:1">${me.no ? '—' : prgP(me.p) + '%'}</b><small>خلص ${me.fin} من ${me.tot}${me.late ? ` · <span class="redd">⏰ ${me.late}</span>` : ''}${me.bug ? ` · <span class="redd">⚠️ ${me.bug}</span>` : ''}</small></div>${prgBar(me.p, '#1D9E75')}<small class="muted">${WB_B[wbBasis(X, t)]}. نسبة شغل مش فلوس.</small></div>` : ''}
+  S.osK = id || ''; openSheet(`${H}${wbHead(X, t, id)}${ks.length ? `<div class="card" style="padding:10px 12px"><div class="row"><b style="font-size:24px;flex:1">${me.no ? '—' : prgP(me.p) + '%'}</b><small>خلص ${me.fin} من ${me.tot}${me.late ? ` · <span class="redd">⏰ ${me.late}</span>` : ''}${me.bug ? ` · <span class="redd">⚠️ ${me.bug}</span>` : ''}</small></div>${prgBar(me.p, '#1D9E75')}<small class="muted">${WB_B[wbBasis(X, t)]}. نسبة شغل مش فلوس.</small></div>` : ''}
     ${LO.length ? `<button class="card" id="wbLo" style="width:100%;text-align:start;padding:10px 12px;margin-top:8px;border-inline-start:5px solid #EF9F27">📦 <b>مش متسكّن: ${LO.length}</b><small class="muted" style="display:block">حاجات في المقايسة والحصر لسه مالهاش مكان في الـ WBS</small></button>` : ''}
     ${ks.length > 7 || id ? '' : ''}${X.N.length > 12 ? `<input class="in" id="wbQ" placeholder="🔎 دوّر بالاسم أو الكود" style="margin-top:8px"><div id="wbQR"></div>` : ''}
     <div id="wbL">${ks.map(n => { const c = wbCalc(X, n), sub = wbKids(X, t, n.id).length; return `<div class="card" style="padding:0;margin-top:8px;border-inline-start:5px solid ${wbCol(c)};display:flex"><button data-wn="${esc(n.id)}" style="flex:1;min-width:0;background:none;border:0;text-align:start;padding:10px 12px;font:inherit;color:inherit"><div class="row"><b style="flex:1;overflow-wrap:anywhere">${n.st === 'مقفول' ? '🔒 ' : ''}${esc(n.n)}</b>${c.late ? '<small class="redd">⏰</small>' : ''}${c.bug ? `<small class="redd">⚠️ ${c.bug}</small>` : ''}<b>${c.no ? '—' : prgP(c.p) + '%'}</b></div>${c.no ? '' : prgBar(c.p, wbCol(c))}<small class="muted">${n.c ? esc(n.c) + ' · ' : ''}${sub ? sub + (sub > 10 ? ' خانة' : ' خانات') + ' · خلص ' + c.fin + ' من ' + c.tot : c.no ? esc(c.s || '') : c.q ? n1(c.d, 2) + ' من ' + n1(c.q, 2) + ' ' + esc(c.u) : esc(c.s || (c.p >= 1 ? 'خلص' : 'لسه'))}</small></button>${can ? `<button data-wm="${esc(n.id)}" aria-label="خيارات" style="width:44px;background:none;border:0;font-size:20px;color:inherit">⋯</button>` : ''}</div>`; }).join('')}</div>
@@ -10452,6 +10458,44 @@ function slimPage(){
   }
 }
 { const _r = render; render = function(){ const x = _r.apply(this, arguments); try { slimPage(); } catch (e) { console.warn(e); } return x; }; }
+
+/* ================= 0.19.9: الباك خطوة لورا جوه النوافذ (مش بيقفل كل حاجة) ================= */
+// كل نافذة بتتفتح من نافذة تانية، اللي قبلها بتتشال زي ما هي (بالمكتوب فيها ومكان السكرول)، والباك يرجّعها. ✕ لسه بتقفل الكل
+const BK_ALL = 'projectForm fabSheet shareInvite teamSheet addUserSheet editUserSheet logSheet phoneSheet reportSheet notesSheet reportsSheet backupSheet peopleSheet personView personForm locHelp attendanceSheet tempReceipt queueSheet askBon requestsSheet accountSheet moveForm payStart payAmount showReceipt myAccountSheet custodySheet topupForm duesSheet payrollSheet closePeriodForm supplySheet deliveryForm fixDelivery pendingSupplySheet eqSheet supplyChoice stopDayForm exportAttendance itemsSheet itemForm kamSheet normForm outputForm planSheet ideasSheet ideaForm ideaView copyClaude boqSheet schedSheet itemSheet readySheet readyItem nightSheet inspectSheet zonesSheet printMenu coSheet coForm libSheet libForm regSheet formView simpleForm matSheet prepSheet crewSheet scoreSheet bldSheet photoSheet pkgSheet purSheet reqMenu reqForm buyForm recvForm haveForm supLinkForm expForm expChat expDetail custMe flagsSheet permSheet calcHome calcWiz estOpen calcResult calcSec calcTiers calcPayView calcPayEdit calcSupForm calcRenderForm calcPurForm calcReview calcPhotosSheet calcPaySheet calcRefSheet kxSheet kAssignForm kTermsForm kCardSheet kQtyForm kPayForm kExtSheet linkSheet ceForm itemCardSheet boqHub tkDraw tkAptForm tkRoomForm tkOpenForm tkMatsSheet tkPushSheet tkCad tkGenForm tkSettings tkDoneSheet tkSelSheet tkAptSheet tkChoiceSheet tkCostSheet ownerDash dsFcSheet salSheet dsSettings dsAi accMonthSheet gSearchSheet guideSheet libDirsSheet printCfgSheet unitsSheet stockValSheet supRepSheet formsSheet expiryAddSheet alertsSheet hubSheet clientHub siteWxSheet settingsSheet projSetSheet myNotifSheet nPanel nSendSheet permPanel myPermsSheet reqsSheet healthSheet joinSheet devPermSheet takeoffSheet tkTrashSheet hiddenSheet gbForm taskForm taskSheet sxFinish sxWait tasksSheet roundSheet pvLink pvWorkForm pvInfo pvLayers pvMenu planUp wallsPick roomSheet photoOne photosSheet sxNoteList siteDay siteHub zonesPick sxPickProj ratesSheet trWhy trashSheet tomSheet tomRoom tomHave prgRoom prgSheet ballSheet wbSheet wbAdd wbMenu wbCopy wbPick wbEdit wbLeafSheet wbQty wbSplit wbLooseSheet wbTpls pmxAsk pmxGap pmxHint pmxGot weekSheet'.split(' ');
+// شاشات فرجة: لو اتسجل حاجة بعد ما سبناها، بتتحدّث لما نرجع لها
+const BK_VIEW = new Set('teamSheet logSheet notesSheet reportsSheet peopleSheet attendanceSheet requestsSheet accountSheet custodySheet duesSheet supplySheet pendingSupplySheet eqSheet itemsSheet kamSheet planSheet ideasSheet schedSheet itemSheet readySheet zonesSheet coSheet libSheet regSheet matSheet prepSheet crewSheet scoreSheet bldSheet photoSheet purSheet expChat custMe flagsSheet kxSheet kCardSheet kExtSheet itemCardSheet boqHub ownerDash salSheet accMonthSheet expiryAddSheet alertsSheet hubSheet settingsSheet projSetSheet reqsSheet taskSheet tasksSheet roomSheet photosSheet sxNoteList siteDay siteHub ratesSheet trashSheet tomSheet prgSheet ballSheet wbSheet wbLeafSheet wbLooseSheet weekSheet'.split(' '));
+// بيانات الشاشة المفتوحة (الحساب بتاع مين…): بترجع مع شاشتها، عشان ما يتسجلش لحد غير صاحبه
+const BK_STATE = ['acc', 'supDay', 'trRe', 'afterPerson', 'eqRecv', 'kxP', 'zPick', 'kx', 'kxTab', 'cW', 'cEst', 'exF', 'exD', 'tk', 'tkPage', 'tkRes', 'tkCode', 'rmTok', 'ds', 'accR', 'tom', 'purTab', 'kamF', 'wkTab', 'idF', 'rqTab', 'dues', 'dpOpen', 'drOpenCur', 'drLive', 'drSet', 'lite'];
+const BK = {stk: [], cur: null, call: null, pend: 0, go: null, wrote: 0, back: false};
+const bkTitle = r => { const h = r.querySelector('h3') || r.querySelector('.shd'); if (!h) return ''; const c = h.cloneNode(true); c.querySelectorAll('button,small,select,input').forEach(e => e.remove()); return c.textContent.replace(/\([\d٠-٩\s]*\)/g, '').replace(/\s+/g, ' ').trim(); };
+const bkLoad = r => /بيحمّل/.test((r.querySelector('h3') || {}).textContent || '') || (!!r.querySelector('.skel') && r.textContent.trim().length < 160) || (/بيحمّل/.test(r.textContent) && r.textContent.trim().length < 160);
+const bkArg = o => o ? o.n + '|' + o.a.slice(0, ['wbSheet', 'libForm'].includes(o.n) ? 3 : 2).map(x => x == null ? '' : typeof x === 'object' ? (x.id || x.code || '#') : typeof x === 'function' ? '' : String(x)).join('|') : '';
+const bkSame = (a, b) => (a.o && b.o && a.o.n === b.o.n && bkArg(a.o) === bkArg(b.o)) || (!!a.t && a.t === b.t && (a.k || '') === (b.k || '') && !/^(الحساب|👷 بيحمّل…?)$/.test(a.t));
+BK_ALL.forEach(n => { const f = window[n]; if (typeof f !== 'function') return; window[n] = function(...a){ BK.call = {n, f, a, at: Date.now()}; return f.apply(this, a); }; });
+{ const _o = openSheet; openSheet = function(html){
+  const sh = $('#sheet'), body = $('#sheetBody'), on = sh.classList.contains('on') || Date.now() - BK.pend < 600, T = document.createElement('template'); T.innerHTML = html;
+  const call = BK.call && Date.now() - BK.call.at < 15000 ? BK.call : null; BK.call = null; const nx = {o: call, t: bkTitle(T.content), k: S.osK || ''}; S.osK = '';
+  if (!on || !BK.cur) BK.stk = [];
+  else { const c = BK.cur, ld = bkLoad(body); c.t = bkTitle(body) || c.t;
+    if (BK.back || bkSame(c, nx) || (!call && !nx.t)) { if (!nx.o) nx.o = c.o; }
+    else { const sent = (BK.go === c && S.sheetDirty) || (S.sheetDirty && BK.wrote > c.at) || Date.now() - BK.wrote < 1500 && !!BK.go && BK.go === c;
+      const i = BK.stk.findIndex(e => bkSame(e, nx)); if (i >= 0) BK.stk.length = i;
+      else if (ld) { if (!nx.o) nx.o = c.o; }
+      else if (!sent) { const fr = document.createDocumentFragment(), y = sh.scrollTop, st = {}; BK_STATE.forEach(q => { st[q] = S[q]; }); while (body.firstChild) fr.append(body.firstChild); BK.stk.push(Object.assign(c, {fr, y, st, dirty: S.sheetDirty, left: Date.now()})); if (BK.stk.length > 15) BK.stk.shift(); S.lite = {}; } } }
+  BK.back = false; BK.pend = 0; BK.go = null; nx.at = Date.now(); BK.cur = nx; const r = _o.apply(this, arguments); navTop(); return r; }; }
+{ const _c = closeSheet; closeSheet = function(e){ const was = $('#sheet').classList.contains('on'), lite = S.lite; const r = _c.apply(this, arguments); if (e instanceof Event || !was) { BK.stk = []; BK.cur = null; BK.pend = 0; } else { BK.pend = Date.now(); S.lite = lite; } return r; }; $('#scrim').onclick = closeSheet; }
+function sheetBack(){
+  const e = BK.stk.pop(); if (!e) { closeSheet(new Event('back')); return; }
+  const body = $('#sheetBody'), sh = $('#sheet'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  S.osN = (S.osN || 0) + 1; S.swr = null; BK.call = null; BK.go = null; Object.assign(S, e.st); body.replaceChildren(e.fr); S.sheetDirty = e.dirty; e.fr = null; BK.cur = e; sh.scrollTop = e.y; if (typeof liteRun === 'function') liteRun();
+  if (!e.dirty && BK.wrote > e.left && e.o && BK_VIEW.has(e.o.n)) { BK.back = true; const y = e.y; Promise.resolve(e.o.f.apply(window, e.o.a)).then(() => { sh.scrollTop = y; }).catch(() => {}); BK.call = Object.assign({}, e.o, {at: Date.now()}); }
+}
+// زرار الحفظ اتداس: الفورمة اللي اتبعتت ما ترجعش بالباك (عشان ما تتسجلش مرتين)
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#sheetBody .btn.gold'); if (b && !/➕/.test(b.textContent) && !b.querySelector('use[href="#i-plus"],use[href="#i-truck"]')) BK.go = BK.cur; setTimeout(navTop, 450); }, true);
+{ const _q = qSave; qSave = async function(){ const r = await _q.apply(this, arguments); if (r && r.ok) BK.wrote = Date.now(); return r; }; }
+// ---------- تاريخ المتصفح: خطوة لكل نافذة، وبتتحط والمستخدم بيدوس (كروم بيتخطى اللي بيتحط من غير دوسة) ----------
+const navNeed = () => ($('#sheet').classList.contains('on') ? BK.stk.length + 1 : 0) + ($('#pv') ? 1 + (PV.tool ? 1 : 0) : 0) + ['#imgV', '#sxPE', '#wkOv', '#navDlg'].filter(q => $(q)).length;
+function navTop(){ if (!NAV.started || !S.user || S.publicMode) return; const n = navNeed(); while ((NAV.sh || 0) < n) { NAV.sh = (NAV.sh || 0) + 1; history.pushState(Object.assign(navState(), {sh: NAV.sh}), ''); } }
 
 render();
 </script>

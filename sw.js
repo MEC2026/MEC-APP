@@ -1,5 +1,5 @@
 // MEC-APP service worker: الصفحة نفسها دايما من النت لو متاح (عشان التحديث يوصل)، والباقي من الكاش
-const CACHE = 'mec-app-v0.19.8';
+const CACHE = 'mec-app-v0.19.9';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './logo-512.png', './badge-96.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'}))))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
@@ -21,10 +21,8 @@ self.addEventListener('fetch', e => {
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !isFont) return;
   if (req.mode === 'navigate') {
-    // النت الضعيف في الموقع: لو الصفحة ما جاتش في 4 ثواني تفتح من الموبايل، والجديدة بتتحفظ للمرة الجاية
-    const net = fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put('./index.html', c)); } return r; });
-    e.respondWith(Promise.race([net, new Promise(res => setTimeout(() => caches.match('./index.html').then(h => h && res(h)), 4000))])
-      .catch(() => offline()).then(r => r || offline()));
+        // 0.19.9: من الموبايل على طول (من غير ما نستنى النت). النسخة الجديدة بتيجي مع sw.js الجديد، والتطبيق بيقول «حدّث»
+    e.respondWith(caches.open(CACHE).then(c => c.match('./index.html')).then(h => h || fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}).then(r => { if (r.ok) { const k = r.clone(); caches.open(CACHE).then(x => x.put('./index.html', k)); } return r; })).catch(() => offline()).then(r => r || offline()));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
