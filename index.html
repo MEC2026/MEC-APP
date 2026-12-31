@@ -252,6 +252,8 @@ main.vin{animation:vin .22s ease-out}@keyframes vin{from{opacity:.4;transform:tr
 body.lite *{animation:none!important;transition:none!important}body.lite img{image-rendering:auto}
 .btn:disabled{opacity:.5}
 .top .ttl b.long{font-size:13.5px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.swrB{display:block;width:100%;border:0;background:#EEF3FA;color:#1D2E4F;font:600 12.5px inherit;font-family:inherit;border-radius:9px;padding:6px 10px;margin:0 0 8px}.swrB:disabled{opacity:.75}
+#sheetBody .row>*{min-width:0}#sheetBody .row>button,#sheetBody .row>.chip{min-width:auto}#sheetBody input[type=date]{min-width:0;max-width:100%}
 </style>
 </head>
 <body>
@@ -309,8 +311,8 @@ body.lite *{animation:none!important;transition:none!important}body.lite img{ima
 <script>
 'use strict';
 /* ================= إعدادات ثابتة (مفيش أي سر هنا) ================= */
-const APP_VERSION = '0.19.4';
-const APP_NOTES = ["🔗 العهدة: اكتب «وزرة 1500» مصروف، والطلب بتاعها يتقفل لوحده. والمطلوب في مشاريعك بقى ظاهر جوه «عهدتي».", "🌳 WBS: قسّم أي مشروع زي ما تحب، بالشغل وبالمكان، وكل جزء بنسبته.", "🏐 «الكورة عند مين؟»: كل حاجة واقفة، عند مين، ومن كام يوم، وبتوقّف إيه، وزرار للخطوة الجاية.", "📊 «واقفين فين» على اللوحة: نسبة كل أوضة وملاحظاتها، ونسبة الدور كله.", "🌙 المالك: «بكرة على اللوحة»: كل أوضة 🟢 ابدأ، أو 🟠 ناقصها حاجة ومعاها زرارها، أو ⚪ مش دورها. و«خطة بكرة» بتتملي من الخضرا بدوسة.", "🗑️ «إنجاز النهارده» بقى يتمسح للسلة ويرجع، ومعاه كمية المقاول.", "🗑️ المالك يقدر يمسح اللي اتسجل غلط، وبيفضل 30 يوم في ⚙️ ← سلة المسح. اللي عليه دفع ما يتمسحش.", "🔔 المهام والملاحظات بقت توصل للي عليه في الجرس وعلى الموبايل.", "🏗️ الموقع: علّم على اللوحة اللي اتعمل بتاريخه ومين عمله، ومهام وملاحظات وصور، وكل أوضة بحيطانها A B C D.", "🛠️ «اصنع بند»: أي بند بأي وحدة بخاماته وعمالته وتكلفته، ويتحفظ قالب.", "⚠️ وقت حساب المقاول: ملاحظات شغله قدامك، المفتوحة واللي اتقفلت بالصور.", "📐 المسقط بالأبواب والشبابيك والمقاسات.", "📱 المالك: 👥 الفريق بيبيّن مين سامح ومين قافل المكان والكاميرا والمايك والإشعارات على موبايله.", "📐 الحصر: «رحّل للمقايسة» بيرحّل الحصر كله دايمًا (حتى لو فاتح أوضة)، وبيقترح البند، وبينبّه لو الوحدة مختلفة.", "🏢 «انسخ الدور» بينسخ الأوض بأماكنها وأبوابها المشتركة من غير علامات «خلص». وتقدر تمسح دور أو بند عام وترجّعه من «🗑️ الممسوح».", "📦 الخامات: الشكاير والبساتل بعدد صحيح، ومعاها الأطقم والأبواب والشبابيك.", "✓ «اللي خلص»: البند بيظهر مرة واحدة حتى لو فيه كذا باب، ولو الحفظ ما وصلش لجوجل التطبيق بيقولك وبيبعته تاني.", "🎤 «4 ونص» و«3 وربع» بيتحسبوا صح، وإعدادات الحصر بقت واحدة لكل الفريق في المشروع.", "🔄 النسخة الجديدة من التطبيق بتظهر على طول."];
+const APP_VERSION = '0.19.5';
+const APP_NOTES = ["⚡ الشاشات بتفتح في ساعتها بآخر بيانات محفوظة، والجديد بيجي وراها لوحده.", "🔗 العهدة: اكتب «وزرة 1500» مصروف، والطلب بتاعها يتقفل لوحده. والمطلوب في مشاريعك بقى ظاهر جوه «عهدتي».", "🌳 WBS: قسّم أي مشروع زي ما تحب، بالشغل وبالمكان، وكل جزء بنسبته.", "🏐 «الكورة عند مين؟»: كل حاجة واقفة، عند مين، ومن كام يوم، وبتوقّف إيه، وزرار للخطوة الجاية.", "📊 «واقفين فين» على اللوحة: نسبة كل أوضة وملاحظاتها، ونسبة الدور كله.", "🌙 المالك: «بكرة على اللوحة»: كل أوضة 🟢 ابدأ، أو 🟠 ناقصها حاجة ومعاها زرارها، أو ⚪ مش دورها. و«خطة بكرة» بتتملي من الخضرا بدوسة.", "🗑️ «إنجاز النهارده» بقى يتمسح للسلة ويرجع، ومعاه كمية المقاول.", "🗑️ المالك يقدر يمسح اللي اتسجل غلط، وبيفضل 30 يوم في ⚙️ ← سلة المسح. اللي عليه دفع ما يتمسحش.", "🔔 المهام والملاحظات بقت توصل للي عليه في الجرس وعلى الموبايل.", "🏗️ الموقع: علّم على اللوحة اللي اتعمل بتاريخه ومين عمله، ومهام وملاحظات وصور، وكل أوضة بحيطانها A B C D.", "🛠️ «اصنع بند»: أي بند بأي وحدة بخاماته وعمالته وتكلفته، ويتحفظ قالب.", "⚠️ وقت حساب المقاول: ملاحظات شغله قدامك، المفتوحة واللي اتقفلت بالصور.", "📐 المسقط بالأبواب والشبابيك والمقاسات.", "📱 المالك: 👥 الفريق بيبيّن مين سامح ومين قافل المكان والكاميرا والمايك والإشعارات على موبايله.", "📐 الحصر: «رحّل للمقايسة» بيرحّل الحصر كله دايمًا (حتى لو فاتح أوضة)، وبيقترح البند، وبينبّه لو الوحدة مختلفة.", "🏢 «انسخ الدور» بينسخ الأوض بأماكنها وأبوابها المشتركة من غير علامات «خلص». وتقدر تمسح دور أو بند عام وترجّعه من «🗑️ الممسوح».", "📦 الخامات: الشكاير والبساتل بعدد صحيح، ومعاها الأطقم والأبواب والشبابيك.", "✓ «اللي خلص»: البند بيظهر مرة واحدة حتى لو فيه كذا باب، ولو الحفظ ما وصلش لجوجل التطبيق بيقولك وبيبعته تاني.", "🎤 «4 ونص» و«3 وربع» بيتحسبوا صح، وإعدادات الحصر بقت واحدة لكل الفريق في المشروع.", "🔄 النسخة الجديدة من التطبيق بتظهر على طول."];
 const DEFAULT_EXEC = 'https://script.google.com/macros/s/AKfycbwnuGSvVmsDOeQhQP0NwERUdAPuGeKczGtzsM-vZa5JYeoLzLpGON8kRmPQ1vbO2OcnXQ/exec';
 const LS = 'mec.';
 
@@ -397,18 +399,28 @@ async function sha(s){ const b = await crypto.subtle.digest('SHA-256', new TextE
 // الحاجات التقيلة (النسخة الاحتياطية والتصدير) بتستنى لحد 3 دقايق، والباقي 25 ثانية
 const SLOW = {backupNow: 180000, exportTable: 180000, bundle: 180000, tsPhoto: 90000, tsPlan: 180000, tsImg: 60000};
 // 0.10.4: كل قراية بتتحفظ على الموبايل، ومن غير نت الشاشة بتفتح بآخر نسخة
-const READS = new Set(['wbGet', 'tsGet','tsMine','tsImg','siteBoard','siteLog','weekReport','ideas','me','projects','users','attDay','supplyDay','logs','notes','reports','people','workerAccount','wageHistory','attRequests','custodyLedger','custody','collectDues','supplyPending','items','projectAttendance','appPricing','kBoard','kCard','kExtGet','ceList','matNeed','dash','tkGet','expLog','itemCard','setGet','alerts']);
+const READS = new Set(['purBoard', 'wbGet', 'tsGet','tsMine','tsImg','siteBoard','siteLog','weekReport','ideas','me','projects','users','attDay','supplyDay','logs','notes','reports','people','workerAccount','wageHistory','attRequests','custodyLedger','custody','collectDues','supplyPending','items','projectAttendance','appPricing','kBoard','kCard','kExtGet','ceList','matNeed','dash','tkGet','expLog','itemCard','setGet','alerts']);
 function ckey(action, data){ const o = {}, today = ymd(new Date());
   Object.keys(data || {}).sort().forEach(k => { if (['action','session','device','qid','qat'].includes(k)) return; const v = data[k]; if (v === '' || v == null) return; if (k === 'date' && v === today) return; o[k] = v; });
-  return action + '|' + JSON.stringify(o); }
+  return ((S.user && S.user.id) || '') + (S.viewAs ? '~' + (S.viewAs.id || S.viewAs) : '') + '|' + action + '|' + JSON.stringify(o); }
 async function cachePut(action, data, r){ try { await QDB.put({id: ckey(action, data), r, at: Date.now()}, 'cache'); } catch (e) {} }
 async function cacheGet(action, data){ const d = await QDB.open(); if (!d) return null;
   return new Promise(res => { try { const g = d.transaction('cache', 'readonly').objectStore('cache').get(ckey(action, data)); g.onsuccess = () => res(g.result || null); g.onerror = () => res(null); } catch (e) { res(null); } }); }
 async function fromCache(action, data, err){ const c = await cacheGet(action, data);
   return c ? Object.assign({}, c.r, {offline: true, cachedAt: c.at}) : {ok: false, error: err === 'net' ? 'offline' : err}; }
+const READ2 = new Set(['viewAs', 'joinReqs', 'permAsks', 'permReqs', 'devPerm', 'status', 'clientErr', 'pushReg', 'pushTest', 'planImg', 'askLib', 'aiReport', 'calcParse', 'calcRender', 'calcDelta', 'login', 'notesRead', 'me', 'log', 'cerr', 'bundle', 'personFile', 'purCheck', 'purRead', 'purReport', 'purSuggest', 'purFlags', 'custToday', 'kLinkGet', 'tkMats', 'dashCfg', 'dailyRep', 'supRep', 'accMonth', 'salGet', 'nMine', 'nCfgGet', 'nSent', 'calcData', 'calcReview', 'calcPrice', 'estList', 'estGet', 'libDirs', 'units', 'expiry', 'stockVal', 'gSearch', 'printCfg', 'backups', 'permMine', 'permGet', 'crew', 'pkgData', 'calcProjPhotos', 'calcPay', 'libIndex', 'exportTable', 'backupNow', 'health', 'trashList']);
+// حفظ من غير رقم، والرد ضاع في السكة: لو داس تاني بنفس الكلام بيتبعت بنفس الرقم، فما يتسجلش مرتين
+const ONCE = new Set(['saveProject', 'savePerson', 'saveItem', 'kExtNew', 'estToProject', 'estToPur', 'expiryAdd', 'nSend', 'tkImport', 'closePeriod', 'decideRequest']);
 async function api(action, data = {}){
+  if (ONCE.has(action) && !data.qid) { const o = S.once = S.once || {}, k = action + JSON.stringify(data), id = o[k] = o[k] || qid(), r = await api(action, Object.assign({}, data, {qid: id})); if (!['net', 'slow', 'server'].includes(r.error)) delete o[k]; return r; }
+  if (READS.has(action) && navigator.onLine) {
+    const k = ckey(action, data), f = S.swrFr && S.swrFr[k]; if (f) { delete S.swrFr[k]; if (Date.now() - f.at < 20000) return f.r; }
+    const tk = S.swr; if (swrOn(tk) && !S.swrNo) { const c = await cacheGet(action, data); if (c && c.r && c.r.ok && swrOk(c.at)) { swrBg(tk, action, data, c.r); return c.r; } }
+  }
   if (READS.has(action) && !navigator.onLine) return fromCache(action, data, 'net');
-  const r0 = await apiNet(action, data);
+  const fk = READS.has(action) || READ2.has(action) ? ckey(action, data) + '|' + (store.get('wrote', 0) || 0) : '', FL = S.fly = S.fly || {}; let r0;
+  if (fk && FL[fk]) r0 = await FL[fk]; else { const q = apiNet(action, data); if (fk && action !== 'log' && action !== 'cerr') { FL[fk] = q; q.finally(() => { delete FL[fk]; }); } r0 = await q; }
+  if (r0.ok && !READS.has(action) && !READ2.has(action)) store.set('wrote', Date.now());
   if (READS.has(action)) { if (r0.ok) cachePut(action, data, r0); else if (r0.error === 'net' || r0.error === 'slow') return fromCache(action, data, r0.error); }
   return r0;
 }
@@ -932,7 +944,9 @@ async function projectForm(code){
 }
 
 /* ================= الشيتات اللي بتطلع من تحت ================= */
-function openSheet(html){
+// مدة أمر التغيير زي ما العميل بيشوفها
+const coDur = d => { const a = Number(d.dmin) || 0, b = Number(d.dmax) || 0; return d.dlater ? 'تتحدد بعد التنفيذ' : !a && !b ? 'لسه ما اتحددتش' : a && b && a !== b ? `من ${a} لحد ${b} يوم` : `${b || a} يوم`; };
+function openSheet(html){ S.osN = (S.osN || 0) + 1;
   const shT = () => { const e = $('#sheetBody h3'); return e ? e.textContent.split('·')[0].replace(/[\d٠-٩]+/g, '').trim() : ''; }, shOld = $('#sheet').classList.contains('on') ? shT() : '';   // 0.18.3
   S.drOpenCur = S.drOpenNext || null; S.drOpenNext = null;
   $('#sheetBody').innerHTML = `<button class="sheetX" id="sheetX" aria-label="قفل"><svg class="i"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` + html;
@@ -4901,8 +4915,10 @@ const fPill = st => `<span class="pill ${/مقبول$|مقفول|وافق|اتن
 
 /* ---------- البيانات ---------- */
 async function board(fresh){
+  if (!fresh && S.board && S.board.at && swrOn(S.swr) && !S.swrNo && Date.now() - S.board.at > 90000 && swrOk(S.board.at)) { swrBg(S.swr, 'siteBoard', {}, S.board); return S.board; }
   if (!S.board) { const c = await cacheGet('siteBoard', {}); if (c && c.r && c.r.ok) S.board = Object.assign({}, c.r, {at: c.at}); }
-  if (navigator.onLine && (fresh || !S.board || Date.now() - (S.board.at || 0) > 90000)) { const r = await api('siteBoard'); if (r.ok && !r.offline) { S.board = Object.assign({}, r, {at: Date.now()}); S.boardErr = null; } else if (!r.ok) S.boardErr = r; else if (!S.board) S.board = Object.assign({}, r, {at: r.cachedAt}); }
+  if (S.boardNo && S.boardNo.id === S.user.id && Date.now() - S.boardNo.at < 600000) return S.board;
+  if (navigator.onLine && (fresh || !S.board || Date.now() - (S.board.at || 0) > 90000)) { const r = await api('siteBoard'); if (r.ok && !r.offline) { S.board = Object.assign({}, r, {at: Date.now()}); S.boardErr = null; } else if (!r.ok) { S.boardErr = r; if (r.error === 'denied') S.boardNo = {id: S.user.id, at: Date.now()}; } else if (!S.board) S.board = Object.assign({}, r, {at: r.cachedAt}); }
   return S.board;
 }
 const B = () => S.board || {items: [], seq: [], lib: [], forms: [], zones: [], proj: {}, hol: [], methods: {}};
@@ -5120,7 +5136,7 @@ async function readyItem(code, id){
       <div class="chips" style="flex-wrap:wrap;margin-top:8px"><button class="chip" id="rdMat">📦 اطلب الخامات</button><button class="chip" id="rdLab">👷 حدد صنايعي/مقاول</button>${p.clientPhone ? '<button class="chip" id="rdCliB">💬 فكّر العميل</button>' : ''}</div>
       <button class="btn gold" id="rdGo" style="margin-top:10px" ${done ? '' : 'disabled'}>احفظ${miss.length && done ? ' وسجّل المعوقات' : ''}</button>`);
     document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { if ($('#rdCli')) cliDue = $('#rdCli').value; A[b.dataset.a] = b.dataset.v; draw(); });
-    $('#rdMat').onclick = () => { const txt = `مطلوب خامات لبند «${it.name}» في ${p.name || code} قبل ${dd(it.start)}`; if (navigator.share) navigator.share({text: txt}).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(txt); toast('اتنسخ ✓'); } };
+    $('#rdMat').onclick = () => { const txt = `مطلوب خامات لبند «${it.name}» في ${p.name || code} قبل ${dd(it.start)}`; if (navigator.share) navigator.share({text: txt}).catch(() => {}); else { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); toast('اتنسخ ✓'); } };
     $('#rdLab').onclick = () => peopleSheet(/مقاول|سباك|كهرب/.test(nrm(it.name)) ? 'C' : 'L');
     if ($('#rdCliB')) $('#rdCliB').onclick = () => { const ph = String(p.clientPhone).replace(/^0/, '20'); window.open(`https://wa.me/${ph}?text=${encodeURIComponent(`أهلا بحضرتك، محتاجين اعتمادك على ${it.name}${cliDue ? ' قبل ' + dd(cliDue) : ''} عشان نبدأ في الميعاد. شكرا 🙏`)}`, '_blank'); };
     $('#rdGo').onclick = async () => { if ($('#rdCli')) cliDue = $('#rdCli').value; busy($('#rdGo'), true);
@@ -5361,7 +5377,7 @@ function coForm(code, fid){
       <label class="f">تنفيذ عاجل؟ مين وافق شفهي</label><input class="in" id="coV" value="${esc(d.verbal)}" placeholder="اختياري: الاسم والوقت">
       <div class="err" id="coE"></div>
       ${role() === 'supervisor' || role() === 'accountant' ? '' : `<button class="btn gold" id="coGo" style="margin-top:8px">احفظ</button>`}
-      ${ex && canSt && NEXT[st].length ? `<div class="row" style="gap:6px;margin-top:8px">${NEXT[st].map(n => `<button class="btn ${n === 'اترفض' ? 'ghost' : 'pri'}" data-cs="${n}" style="flex:1">${n === 'اتبعت' ? '📤 اتبعت للعميل' : n === 'وافق' ? '✓ العميل وافق' : n === 'اترفض' ? '✗ اترفض' : '🔨 اتنفذ'}</button>`).join('')}</div>` : ''}
+      ${ex && canSt && (NEXT[st] || []).length ? `<div class="row" style="gap:6px;margin-top:8px">${NEXT[st].map(n => `<button class="btn ${n === 'اترفض' ? 'ghost' : 'pri'}" data-cs="${n}" style="flex:1">${n === 'اتبعت' ? '📤 اتبعت للعميل' : n === 'وافق' ? '✓ العميل وافق' : n === 'اترفض' ? '✗ اترفض' : '🔨 اتنفذ'}</button>`).join('')}</div>` : ''}
       ${ex ? `<button class="btn ghost" id="coCl" style="margin-top:8px">👁️ اللي العميل بيشوفه / اطبع</button>` : ''}${ex && ex.data.tok && ['مسودة', 'اتبعت'].includes(st) && canSt ? `<button class="btn gold" id="coLink" style="margin-top:8px">📤 ابعت اللينك للعميل (واتساب)</button>` : ''}
       ${ex && ex.data.hist ? `<div class="sline">${ex.data.hist.map(h => `${esc(h.st)} · ${esc(h.by)} · ${esc((h.at || '').slice(0, 10))}${h.verbal ? ' (شفهي: ' + esc(h.verbal) + ')' : ''}`).join('<br>')}</div>` : ''}`);
     const keep = () => { title = $('#coT').value; d.desc = $('#coD').value; d.verbal = $('#coV').value; d.dlater = $('#coDL').checked;
@@ -5388,7 +5404,7 @@ function coClient(f, p, logo){
   return `<div style="${PSTY};font-size:13px">${pTop('أمر تغيير', f.no, p, logo, f)}<h3 style="margin:4px 0">${esc(f.title)}</h3><p>${esc(d.desc || '')}</p>
     ${(d.lines || []).length ? `<table style="${pTb}"><tr><th style="${pTd}">البند</th><th style="${pTd}">الكمية</th></tr>${d.lines.map(l => `<tr><td style="${pTd}">${esc(l.name)}</td><td style="${pTd}">${esc(l.qty)} ${esc(l.unit)}</td></tr>`).join('')}</table>` : ''}
     ${d.pmax ? `<p><b>السعر التقريبي:</b> من ${nf(d.pmin)} لحد ${nf(d.pmax)} جنيه <span style="color:#666">(غير ملزم · درجة الدقة ${esc(d.grade)})</span>${d.pfin ? `<br><b>السعر النهائي:</b> ${nf(d.pfin)} جنيه` : ''}</p>` : ''}
-    <p><b>المدة:</b> ${d.dlater ? 'تتحدد بعد التنفيذ' : `من ${esc(d.dmin || '?')} لحد ${esc(d.dmax || '?')} يوم`}</p>
+    <p><b>المدة:</b> ${esc(coDur(d))}</p>
     <p style="background:#F3F6FA;padding:6px;border-radius:6px"><b>إجمالي أوامر التغيير اللي اتوافق عليها:</b> ${all.length} · ${nf(all.reduce((s, x) => s + (Number(x.data.pfin) || Number(x.data.pmax) || 0), 0))} جنيه · ${all.reduce((s, x) => s + (Number(x.data.dmax) || 0), 0)} يوم</p>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-size:11px;margin-top:26px"><div style="border-top:1px solid #888;padding-top:4px">الشركة</div><div style="border-top:1px solid #888;padding-top:4px">موافقة العميل</div></div></div>`;
 }
@@ -5741,7 +5757,7 @@ async function clientPage(tok){
     <div class="card" style="background:#F5F9FF"><b>${esc(v.no ? v.no + ' · ' : '')}${esc(v.title)}</b>${v.desc ? `<div style="margin-top:4px">${esc(v.desc)}</div>` : ''}
       ${v.lines.map(l => `<div class="sr"><span>${esc(l.name)}</span><span>${esc(l.qty)} ${esc(l.unit)}</span></div>`).join('')}
       ${isCO && v.pmax ? `<div class="sr"><span>السعر التقريبي</span><b>${nf(v.pmin)} – ${nf(v.pmax)} ج</b></div><div class="muted" style="font-size:12px">غير ملزم · درجة الدقة ${esc(v.grade)} · النهائي بعد التنفيذ</div>` : ''}
-      ${isCO ? `<div class="sr"><span>المدة</span><b>${v.dlater ? 'تتحدد بعد التنفيذ' : esc(v.dmin || '?') + ' – ' + esc(v.dmax || '?') + ' يوم'}</b></div>` : ''}</div>
+      ${isCO ? `<div class="sr"><span>المدة</span><b>${esc(coDur(v))}</b></div>` : ''}</div>
     ${v.due ? `<div class="sr"><span>آخر ميعاد للرد</span><b style="color:#7A4E0C">${esc(v.due)}</b></div>` : ''}
     ${!isCO ? `${(v.photos || []).length ? `<div class="row" style="gap:6px;overflow-x:auto">${v.photos.map(u => `<img src="${esc(u)}" alt="" style="width:110px;height:110px;object-fit:cover;border-radius:8px">`).join('')}</div>` : ''}<label class="f">اختيار حضرتك</label><textarea class="in" id="cpCh" placeholder="اكتب اختيارك هنا"></textarea>` : ''}
     <label class="f">الاسم</label><input class="in" id="cpN" value="${esc(v.client || '')}">
@@ -6066,7 +6082,7 @@ const _rawToast = toast; toast = function(m){ _rawToast(m); const s = String(m |
 
 const PUR_ST = {'مطلوب': ['🟦', 'p-info'], 'هيشتريه': ['🟨', 'p-warn'], 'اتشرى': ['🟩', 'p-ok'], 'وصل': ['✅', 'p-ok'], 'اتنقل': ['↔️', 'p-info'], 'اتلغى': ['⛔', 'p-bad']};
 const PUR_KINDS = ['خامات تأسيس', 'خامات تشطيب', 'لوازم', 'مصنعية', 'نقل', 'أخرى'], PUR_PAY = ['عهدتي', 'خزنة الشركة', 'حسابي', 'آجل على المورد'];
-['purBoard', 'expLog', 'custToday', 'purReport', 'purSet', 'purFlags'].forEach(a => READS.add(a));
+['purBoard', 'expLog', 'custToday', 'purReport', 'purFlags', 'purCheck'].forEach(a => READS.add(a));
 const purMon = () => !!(S.pur && S.pur.mon) || isOwner();
 const purMoney = () => S.pur ? S.pur.money : canPay();
 const pName = c => { const p = findProject(c) || (S.hidP || []).find(x => x.code === c); return p ? (p.short || p.name) : ((S.pur && S.pur.names || {})[c] || c); };
@@ -6668,7 +6684,7 @@ async function pubPage(kind, tok){
   const _eus = editUserSheet; editUserSheet = function(u){ _eus(u); try { purUserExtras(u); } catch (e) {} };
   const _ts = teamSheet; teamSheet = async function(){ await _ts(); const b = $('#sheetBody'); if (b && !$('#permBtn')) { b.insertAdjacentHTML('beforeend', `<button class="btn ghost" id="permBtn" style="margin-top:10px">🔐 مين يشوف إيه (جدول الصلاحيات)</button>`); $('#permBtn').onclick = permSheet; } };
   const _ss = settingsSheet; settingsSheet = function(){ _ss(); try { purSettingsCard(); } catch (e) {} };
-  const _sync = syncAll; syncAll = async function(force, prog){ const r = await _sync(force, prog); if (navigator.onLine && S.session && S.user && S.user.role !== 'contractor') { await api('purBoard'); await api('custToday'); } return r; };
+  const _sync = syncAll; syncAll = async function(force, prog){ const r = await _sync(force, prog); if (navigator.onLine && S.session && S.user && S.user.role !== 'contractor') { const t = Date.now(); if (t - (S.preAt || 0) > 90000) { S.preAt = t; await api('purBoard'); await api('custToday'); } } return r; };
   const _po = pushOpen; pushOpen = function(d){ const ref = String((d && d.ref) || '');
     if (/^idea:/.test(ref) && typeof ideaView === 'function') { ideasLoad(true).then(() => ideaView(ref.slice(5))); return; }
     if (ref === 'ideas' && typeof ideasSheet === 'function') { S.ideas = null; ideasSheet(); return; }
@@ -7048,7 +7064,7 @@ async function calcHome(){
       <span style="text-align:left"><b>${kE(e.after)}</b><small style="display:block" class="${e.st === 'وافق' ? 'ok' : 'muted'}">${e.st === 'وافق' ? '🎉 وافق' : esc(e.st)}</small></span></button>`).join('') || emptyBox('calc', 'لسه مفيش تقديرات')}`;
   $('#chNew').onclick = () => calcWiz(null);
   document.querySelectorAll('[data-est]').forEach(b => b.onclick = () => estOpen(b.dataset.est));
-  if ($('#chRev')) { $('#chRev').onclick = () => calcReview('القاهرة'); $('#chPh').onclick = calcPhotosSheet; $('#chPay').onclick = calcPaySheet; $('#chRef').onclick = () => calcRefSheet(null); }
+  if ($('#chRev')) { $('#chRev').onclick = () => calcReview('القاهرة'); $('#chPh').onclick = () => calcPhotosSheet(); $('#chPay').onclick = calcPaySheet; $('#chRef').onclick = () => calcRefSheet(null); }
 }
 
 /* ---------- المدخلات: خطوة خطوة ---------- */
@@ -8323,7 +8339,7 @@ function tkGenForm(g, first){
       openSheet(`<h3>✍️ لينك توقيع العميل</h3><div class="dsl">${esc(g.name)}: <b>${n1(x.qty, 2)} ${esc(g.unit)}</b></div><div class="in" style="direction:ltr;font-size:12px;word-break:break-all;margin-top:6px">${esc(url)}</div>
         <div class="row" style="gap:6px;margin-top:8px"><button class="btn gold" id="sgWa" style="flex:1">📲 واتساب العميل</button><button class="btn ghost" id="sgCp" style="flex:1">📋 انسخ</button></div><button class="btn ghost" id="sgBk" style="margin-top:6px">رجوع</button>`);
       $('#sgWa').onclick = () => open('https://wa.me/' + (x.phone ? waNum(x.phone) : '') + '?text=' + encodeURIComponent(msg), '_blank');
-      $('#sgCp').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); toast('اتنسخ ✓'); }; $('#sgBk').onclick = () => tkGenForm(g); };
+      $('#sgCp').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url).catch(() => {}); toast('اتنسخ ✓'); }; $('#sgBk').onclick = () => tkGenForm(g); };
   };
   draw();
 }
@@ -8507,7 +8523,7 @@ function dsDraw(){
   $('#dsCfg').onclick = dsSettings;
   document.querySelectorAll('[data-dproj]').forEach(b => b.onclick = () => { F.project = b.dataset.dproj; F.tab = 'site'; dsSave(); });
   if ($('#dsFc')) $('#dsFc').onclick = () => dsFcSheet(D);
-  if ($('#dsAcc')) $('#dsAcc').onclick = accMonthSheet;
+  if ($('#dsAcc')) $('#dsAcc').onclick = () => accMonthSheet();
   if ($('#dsAi')) $('#dsAi').onclick = dsAi;
   if ($('#dsSal')) $('#dsSal').onclick = salSheet;
   if (F.tab === 'rep') dsRep();
@@ -8641,7 +8657,7 @@ async function dsAi(){
   const txt = r.text || ('الذكاء الاصطناعي مش متاح دلوقتي' + (r.noKey ? ' (مفتاح Gemini مش متسجل)' : '') + '. دي الأرقام:\n' + Object.keys(r.facts).map(k => '• ' + k.replace(/_/g, ' ') + ': ' + (typeof r.facts[k] === 'object' ? JSON.stringify(r.facts[k]) : r.facts[k])).join('\n'));
   $('#sheetBody').innerHTML = `<h3>🤖 تقرير ذكي</h3><div style="white-space:pre-wrap;line-height:1.8">${esc(txt)}</div><div class="row" style="gap:6px;margin-top:10px"><button class="btn gold" id="aiWa" style="flex:1">📲 واتساب</button><button class="btn ghost" id="aiCp" style="flex:1">📋 نسخ</button></div>`;
   $('#aiWa').onclick = () => open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
-  $('#aiCp').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(txt); toast('اتنسخ ✓'); };
+  $('#aiCp').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(txt).catch(() => {}); toast('اتنسخ ✓'); };
 }
 // تقرير المحاسب الشهري: تكلفة كل مشروع + WIP + تسوية العهد + لينا وعلينا بالأعمار + دفتر اليومية (Excel + PDF)
 async function accMonthSheet(m, tab){
@@ -10317,6 +10333,34 @@ function pmxHint(r, code){ const L = r.hint || [], back = () => { S.pur = null; 
 // اتشرت من العهدة: وصلت؟ أو مش هي
 function pmxGot(r, w, code){ openSheet(`<h3>📦 ${esc(r.mat)}</h3>${w.map(e => `<div class="muted" style="font-size:13.5px">${esc(e.by)} اشترى ${n1(e.qty)} ${esc(r.unit)} · ${dd(e.date)}${e.asm ? '<br>🔗 الكمية من الطلب نفسه، فاكتب اللي وصل فعلا' : ''}</div>`).join('')}<button class="btn gold" id="ptY" style="margin-top:12px">✅ وصلت الموقع</button>${w.some(e => e.asm) ? '<button class="btn ghost" id="ptN" style="margin-top:6px">مش هي، الطلب لسه مفتوح</button>' : ''}<button class="btn ghost" id="ptO" style="margin-top:6px">افتح الطلبات</button>`);
   $('#ptY').onclick = () => recvForm(w.map(e => Object.assign({mat: r.mat, unit: r.unit, req: r.qty}, e))); $('#ptO').onclick = () => purSheet(code); if ($('#ptN')) $('#ptN').onclick = async e => { busy(e.target, true); for (const x of w.filter(k => k.asm)) { const q = await qSave('expLink', {id: x.id, reqId: ''}, 'فك ' + r.mat); if (!q.ok) { busy(e.target, false); toast(purErr(q)); return; } } toast('الطلب رجع مفتوح ✓'); S.pur = null; ballSheet(code); }; }
+
+/* ================= 0.19.5: الشاشات بتفتح بآخر بيانات على طول، والجديد بيجي وراها ================= */
+// بتشتغل على شاشات الفرجة بس. أي حفظ بيخلّي اللي قبله قديم، فاللي اتسجل بيبان من غير لخبطة
+const SWR_F = ['schedSheet', 'custodySheet', 'accountSheet', 'expChat', 'kxSheet', 'itemCardSheet', 'ownerDash', 'weekSheet', 'logSheet', 'reportsSheet', 'ballSheet', 'siteDay', 'siteHub', 'tomSheet', 'prgSheet', 'tasksSheet', 'purSheet'];
+const swrStrip = o => JSON.stringify(o, (k, v) => ['at', 'now', 'ms', 'offline', 'cachedAt', 'took'].includes(k) ? undefined : v);
+const swrOn = tk => tk && S.swr === tk && !tk.ready && $('#sheet').classList.contains('on') && Date.now() - tk.t < 4000 && navigator.onLine;
+const swrOk = at => at && ymd(new Date(at)) === ymd(new Date()) && at > (store.get('wrote', 0) || 0);
+const swrBar = (tk, t, go) => { const b = $('#sheetBody'); if (!b || S.swr !== tk) return; let e = $('#swrB'); if (!t) { if (e) e.remove(); return; }
+  if (!e) { b.insertAdjacentHTML('afterbegin', '<button id="swrB" class="swrB"></button>'); e = $('#swrB'); } e.textContent = t; e.disabled = !go; e.onclick = go || null; };
+async function swrBg(tk, action, data, old){
+  tk.n = (tk.n || 0) + 1; const wr = store.get('wrote', 0), r = await apiNet(action, data); tk.n--;
+  if (r.ok && wr === store.get('wrote', 0)) { cachePut(action, data, r); if (action === 'siteBoard') S.board = Object.assign({}, r, {at: Date.now()}); else { tk.fr = tk.fr || {}; tk.fr[ckey(action, data)] = {r, at: Date.now()}; } if (swrStrip(r) !== swrStrip(old)) tk.dirty = true; } else if (!r.ok) tk.fail = true;
+  if (!tk.n) swrDone(tk);
+}
+async function swrDone(tk){
+  for (let i = 0; i < 40 && !tk.ready; i++) await new Promise(r => setTimeout(r, 100));
+  if (S.swr !== tk || tk.n || !$('#sheet').classList.contains('on') || S.osN !== tk.os) return;
+  if (!tk.dirty) { swrBar(tk, tk.fail ? 'النت ضعيف: دي آخر نسخة محفوظة' : ''); return; }
+  const again = () => { if (S.swr !== tk) return; const y = $('#sheet').scrollTop; Object.values(SX).forEach(d => { if (d) d.at = 0; }); if (S.siteLog) S.siteLog.at = 0; S.exD = null; S.pur = null; S.swrFr = tk.fr; const cl = () => { if (S.swrFr === tk.fr) S.swrFr = null; }; S.swrNo = true; let p; try { p = tk.f.apply(window, tk.a); } finally { S.swrNo = false; } S.swr = null; Promise.resolve(p).then(() => { cl(); $('#sheet').scrollTop = y; }).catch(cl); };
+  if (tk.used || typing()) swrBar(tk, '↻ فيه جديد، دوس للتحديث', again); else again();
+}
+SWR_F.forEach(n => { const f = window[n]; if (typeof f !== 'function') return;
+  window[n] = function(...a){ if (S.swrNo) return f.apply(this, a);
+    const tk = S.swr = {f, a, t: Date.now()}, r = f.apply(this, a);
+    Promise.resolve(r).then(() => { tk.os = S.osN; tk.ready = true; if (tk.n) swrBar(tk, 'بيحدّث…'); }).catch(() => { tk.os = S.osN; tk.ready = true; });
+    return r; }; });
+$('#sheet').addEventListener('click', e => { if (S.swr && !e.target.closest('#swrB')) S.swr.used = true; }, true);
+$('#sheet').addEventListener('input', () => { if (S.swr) S.swr.used = true; }, true);
 
 render();
 </script>
