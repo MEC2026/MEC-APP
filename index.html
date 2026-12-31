@@ -309,7 +309,7 @@ body.lite *{animation:none!important;transition:none!important}body.lite img{ima
 <script>
 'use strict';
 /* ================= إعدادات ثابتة (مفيش أي سر هنا) ================= */
-const APP_VERSION = '0.19.3';
+const APP_VERSION = '0.19.4';
 const APP_NOTES = ["🔗 العهدة: اكتب «وزرة 1500» مصروف، والطلب بتاعها يتقفل لوحده. والمطلوب في مشاريعك بقى ظاهر جوه «عهدتي».", "🌳 WBS: قسّم أي مشروع زي ما تحب، بالشغل وبالمكان، وكل جزء بنسبته.", "🏐 «الكورة عند مين؟»: كل حاجة واقفة، عند مين، ومن كام يوم، وبتوقّف إيه، وزرار للخطوة الجاية.", "📊 «واقفين فين» على اللوحة: نسبة كل أوضة وملاحظاتها، ونسبة الدور كله.", "🌙 المالك: «بكرة على اللوحة»: كل أوضة 🟢 ابدأ، أو 🟠 ناقصها حاجة ومعاها زرارها، أو ⚪ مش دورها. و«خطة بكرة» بتتملي من الخضرا بدوسة.", "🗑️ «إنجاز النهارده» بقى يتمسح للسلة ويرجع، ومعاه كمية المقاول.", "🗑️ المالك يقدر يمسح اللي اتسجل غلط، وبيفضل 30 يوم في ⚙️ ← سلة المسح. اللي عليه دفع ما يتمسحش.", "🔔 المهام والملاحظات بقت توصل للي عليه في الجرس وعلى الموبايل.", "🏗️ الموقع: علّم على اللوحة اللي اتعمل بتاريخه ومين عمله، ومهام وملاحظات وصور، وكل أوضة بحيطانها A B C D.", "🛠️ «اصنع بند»: أي بند بأي وحدة بخاماته وعمالته وتكلفته، ويتحفظ قالب.", "⚠️ وقت حساب المقاول: ملاحظات شغله قدامك، المفتوحة واللي اتقفلت بالصور.", "📐 المسقط بالأبواب والشبابيك والمقاسات.", "📱 المالك: 👥 الفريق بيبيّن مين سامح ومين قافل المكان والكاميرا والمايك والإشعارات على موبايله.", "📐 الحصر: «رحّل للمقايسة» بيرحّل الحصر كله دايمًا (حتى لو فاتح أوضة)، وبيقترح البند، وبينبّه لو الوحدة مختلفة.", "🏢 «انسخ الدور» بينسخ الأوض بأماكنها وأبوابها المشتركة من غير علامات «خلص». وتقدر تمسح دور أو بند عام وترجّعه من «🗑️ الممسوح».", "📦 الخامات: الشكاير والبساتل بعدد صحيح، ومعاها الأطقم والأبواب والشبابيك.", "✓ «اللي خلص»: البند بيظهر مرة واحدة حتى لو فيه كذا باب، ولو الحفظ ما وصلش لجوجل التطبيق بيقولك وبيبعته تاني.", "🎤 «4 ونص» و«3 وربع» بيتحسبوا صح، وإعدادات الحصر بقت واحدة لكل الفريق في المشروع.", "🔄 النسخة الجديدة من التطبيق بتظهر على طول."];
 const DEFAULT_EXEC = 'https://script.google.com/macros/s/AKfycbwnuGSvVmsDOeQhQP0NwERUdAPuGeKczGtzsM-vZa5JYeoLzLpGON8kRmPQ1vbO2OcnXQ/exec';
 const LS = 'mec.';
@@ -2315,8 +2315,10 @@ async function pickProjectAuto(){
     if (near && near.d < 1500) return near.p; }
   return null;
 }
+const oneProj = () => { const m = (S.pur || {}).mine || []; return S.project || (m.length === 1 ? m[0] : ''); };
 async function quickGo(k){
   const go = {att: attendanceSheet, sup: supplySheet, eq: eqSheet, tk: c => takeoffSheet(c), exp: c => expForm(c), ce: c => kxSheet(c, 'ce')}[k];
+  if (S.project && findProject(S.project)) { go(S.project); return; }
   toast('بيحدد المشروع…');
   const p = await pickProjectAuto();
   if (p) { go(p.code); return; }
@@ -6115,7 +6117,7 @@ async function purSheet(code, tab){
     <div class="chips" style="margin-top:10px">${(code ? [['open', 'المفتوحة'], ['mine', 'بتاعتي'], ['done', 'خلصت'], ['all', 'كل المواقع']] : [['all', 'المفتوحة'], ['mine', 'بتاعتي'], ['done', 'خلصت']]).map(([k, n]) => `<button class="chip ${t === k ? 'on' : ''}" data-ptab="${k}">${n}</button>`).join('')}
       <button class="chip" id="puLog">💰 الصرف</button>${code && purMoney() ? `<button class="chip" id="puItems">📊 الصرف على البنود</button>` : ''}</div>
     <div style="margin-top:10px">${cards || emptyBox('box', t === 'open' || t === 'all' ? 'مفيش طلبات مفتوحة 👌' : 'مفيش حاجة هنا')}</div>`;
-  const pc = code || (S.project) || (D.mine[0] || '');
+  const pc = code || oneProj();
   $('#puNew').onclick = () => reqForm(pc); $('#puBuy').onclick = () => buyForm(pc); $('#puExp').onclick = () => expForm(pc);
   $('#puLog').onclick = () => expChat(code); if ($('#puCust')) $('#puCust').onclick = custMe; if ($('#puFlags')) $('#puFlags').onclick = flagsSheet; if ($('#puItems')) $('#puItems').onclick = () => itemSpend(code);
   document.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => b.dataset.ptab === 'all' && code ? purSheet('', 'all') : purSheet(code, b.dataset.ptab));
@@ -6143,7 +6145,7 @@ function reqMenu(x, code, t){
 
 /* ---------- ➕ طلب جديد: المراجعة جنب كل سطر ---------- */
 function reqForm(code, preset){
-  const D = S.pur || {}, f = Object.assign({code: code || (D.mine || [])[0] || '', need: tdy(), item: '', note: '', lines: [{mat: '', qty: '', unit: '', kind: ''}]}, preset || {});
+  const D = S.pur || {}, f = Object.assign({code: code || oneProj(), need: tdy(), item: '', note: '', lines: [{mat: '', qty: '', unit: '', kind: ''}]}, preset || {});
   let facts = [], chkT = 0, chkN = 0;
   const its = () => (typeof bItems === 'function' ? bItems(f.code) : []).map(x => x.name);
   const draw = () => {
@@ -6220,7 +6222,7 @@ function sureBox(lines){
 
 /* ---------- 🧾 اشتريته (بصورة الفاتورة) ---------- */
 function buyForm(code, preset){
-  const D = S.pur || {}, f = Object.assign({code: code || (D.mine || [])[0] || '', lines: [{mat: '', qty: '', unit: '', price: ''}], pay: store.get('purPay', 'عهدتي'), sup: '', supCode: '', phone: '', inv: '', date: tdy(), photo: '', hash: '', item: '', kind: '', note: '', amount: ''}, preset || {});
+  const D = S.pur || {}, f = Object.assign({code: code || oneProj(), lines: [{mat: '', qty: '', unit: '', price: ''}], pay: store.get('purPay', 'عهدتي'), sup: '', supCode: '', phone: '', inv: '', date: tdy(), photo: '', hash: '', item: '', kind: '', note: '', amount: ''}, preset || {});
   if (f.lines.every(l => !l.mat) && preset && preset.lines) f.lines = preset.lines;
   let reading = false, keepB = null;
   const total = () => f.lines.reduce((s, l) => s + (Number(l.qty) || 0) * (Number(l.price) || 0), 0);
@@ -6330,7 +6332,7 @@ async function supLinkForm(ids){
 
 /* ---------- 💬 مصروف حر (وبالصوت: «صرفت 150 نقل و80 ميه») ---------- */
 function expForm(code, preset){
-  const D = S.pur || {}, f = Object.assign({code: code || (D.mine || [])[0] || '', rows: [{amount: '', desc: ''}], pay: store.get('purPay', 'عهدتي'), photo: '', hash: '', kind: '', item: ''}, preset || {});
+  const D = S.pur || {}, f = Object.assign({code: code || oneProj(), rows: [{amount: '', desc: ''}], pay: store.get('purPay', 'عهدتي'), photo: '', hash: '', kind: '', item: ''}, preset || {});
   const petty = (store.get('purSet', {}) || {}).petty || 200, exWarn = `🟠 فوق حد النثريات (${petty} ج): هيتسجل عادي ويوصل تنبيه`; let keep = null;
   const draw = () => {
     openSheet(`<h3>💬 مصروف (من غير طلب)</h3>
@@ -6354,7 +6356,7 @@ function expForm(code, preset){
     $('#exP').addEventListener('change', () => { sync(); if (!f.itemSet) f.item = ''; draw(); });
     $('#exPh').onchange = async e => { const fl = e.target.files[0]; if (!fl) return; sync(); f.photo = await shrinkImage(fl, 1400); f.hash = await sha(f.photo.slice(-20000)); draw(); };
     $('#exGo').onclick = async () => { sync(); if ($('#exTx').value.trim() && !f.rows.some(x => Number(x.amount) > 0)) parse();
-      const L = f.rows.filter(x => Number(x.amount) > 0 && String(x.desc).trim()); if (!L.length) { $('#exE').textContent = 'اكتب المبلغ وفي إيه'; return; }
+      const L = f.rows.filter(x => Number(x.amount) > 0 && String(x.desc).trim()); if (!L.length) { $('#exE').textContent = 'اكتب المبلغ وفي إيه'; return; } if (!f.code) { $('#exE').textContent = 'اختار المشروع'; $('#exP').focus(); return; }
       busy($('#exGo'), true); let q = false, lastR = null; const LK = [], AK = [];
       for (const [i, x] of L.entries()) { const r = await qSave('expAdd', {project: f.code, amount: Number(x.amount), desc: x.desc.trim(), pay: f.pay, photo: i === 0 ? f.photo : '', hash: i === 0 ? f.hash : '', kind: f.kind, item: f.itemSet ? f.item : itemGuessC(x.desc, projBunds(f.code))}, 'مصروف: ' + x.desc);
         if (!r.ok) { $('#exE').textContent = purErr(r); busy($('#exGo'), false); return; } q = q || r.queued; lastR = r; if (r.linked) LK.push(r.linked); else if ((r.ask || []).length) AK.push({id: r.id, desc: x.desc.trim(), ask: r.ask}); }
@@ -6476,7 +6478,7 @@ async function expChat(code, F0, keep){
   document.querySelectorAll('[data-pj]').forEach(b => b.onclick = () => expChat(b.dataset.pj, {view: 'list'}));
   if ($('#ecAuto')) $('#ecAuto').onclick = async () => { busy($('#ecAuto'), true); const x = await qSave('expItem', {list: guessed.map(m => ({id: m.id, k: m.k, item: m.gi}))}, 'تسكين ' + guessed.length + ' صرفة');
     busy($('#ecAuto'), false); toast(x.ok ? (x.queued ? QMSG : '🪄 اتسكّن ' + x.n + ' ✓') : purErr(x)); (x.flags || []).slice(0, 2).forEach(t => toast(t)); expChat(code, {}, false); };
-  const pc = code || F.proj || S.project || ((S.pur || {}).mine || [])[0] || '';
+  const pc = code || F.proj || oneProj();
   $('#ecAdd').onclick = () => expForm(pc); $('#ecBuy').onclick = () => buyForm(pc);
   const rows = () => [['التاريخ', 'المشروع', 'مين', 'النوع', 'الوصف', 'المبلغ', 'الدفع', 'عهدة مين', 'البند', 'الحالة', 'تنبيه', 'الصورة']].concat(L.map(m => [m.date, pName(m.proj), m.by, (EXK[m.k] || ['', ''])[1], m.desc, m.amount, m.pay || '', m.owner || '', m.item || (m.gi ? m.gi + ' (تخمين)' : ''), m.st, m.flags || '', m.photo || '']));
   const ttl = 'الصرف ' + (code ? pName(code) : (F.proj ? pName(F.proj) : 'كل المواقع')) + ' ' + from + ' ← ' + to + (chipsOn.length ? ' · ' + chipsOn.map(x => x[1]).join(' · ') : '');
@@ -6530,7 +6532,7 @@ async function custMe(){
     toast(x.queued ? QMSG : x.diff ? 'اتسجل الفرق ووصل للمالك' : 'اتقفلت ✓'); store.set('custClosed', tdy()); custMe(); };
   if ($('#cmOk')) $('#cmOk').onclick = () => go(Math.round(d.balance));
   if ($('#cmDf')) $('#cmDf').onclick = () => pmxGap(d, Number(numIn($('#cmH').value)), go); pmxCust();
-  const pc = S.project || ((S.pur || {}).mine || [])[0] || ''; $('#cmBuy').onclick = () => buyForm(pc); $('#cmExp').onclick = () => expForm(pc);
+  const pc = oneProj(); $('#cmBuy').onclick = () => buyForm(pc); $('#cmExp').onclick = () => expForm(pc);
 }
 /* ---------- 👁️ تستاهل نظرة ---------- */
 async function flagsSheet(){
@@ -6679,7 +6681,7 @@ async function pubPage(kind, tok){
   const _sh = sharedIn; sharedIn = async function(){
     let files = []; try { const c = await caches.open('mec-share'), ks = await c.keys(); for (const k of ks) { const r = await c.match(k); files.push(await r.blob()); } } catch (e) {}
     const img = files.find(f => /^image\//.test(f.type)); await _sh(); if (!img || !$('#sheetBody')) return;
-    const b64 = await shrinkImage(img, 1600), pc = S.project || ((S.pur || {}).mine || [])[0] || (S.projects.find(p => p.status === 'جاري') || {}).code || '';
+    const b64 = await shrinkImage(img, 1600), pc = oneProj() || (myActive().length === 1 ? myActive()[0].code : '');
     const h = $('#sheetBody').querySelector('h2.sec'); if (!h) return;
     h.insertAdjacentHTML('afterend', `<button class="btn gold" id="shBuy" style="margin-top:4px">🧾 فاتورة شراء (اشتريت)</button><button class="btn ghost" id="shExp" style="margin-top:8px">💬 مصروف</button>`);
     $('#shBuy').onclick = async () => buyForm(pc, {photo: b64, hash: await sha(b64.slice(-20000))});
@@ -10306,7 +10308,7 @@ async function pmxCust(){ if (!S.pur) await purLoad(); const box = $('#cmRq'); i
 // «في فرق»: قبل ما الفرق يتسجل، يمكن يكون اشترى حاجة ونسي
 async function pmxGap(d, have, go){ const gap = Math.round((d.balance - have) * 100) / 100; if (!(gap >= 1)) { go(have); return; } if (!S.pur && navigator.onLine) await purLoad(); const L = pmxOpen().slice(0, 8);
   openSheet(`<h3>💼 فاضل ${money(gap)} مش متسجلين</h3><p class="muted" style="font-size:13px">${L.length ? 'اشتريت حاجة من دول ونسيت تسجلها؟' : 'صرفتهم في إيه؟'}</p>${pmxRows(L)}<button class="btn ghost" id="pgE" style="margin-top:10px">💬 مصروف تاني</button><button class="btn ghost" id="pgG" style="margin-top:6px">مش فاكر، سجّل الفرق</button><button class="more" id="pgB" style="margin-top:6px">رجوع</button>`);
-  document.querySelectorAll('[data-pb]').forEach(b => b.onclick = () => pmxBuy(L[b.dataset.pb], gap)); $('#pgE').onclick = () => expForm(S.project || ((S.pur || {}).mine || [])[0] || '', {rows: [{amount: gap, desc: ''}], pay: 'عهدتي'}); $('#pgG').onclick = () => go(have); $('#pgB').onclick = custMe; }
+  document.querySelectorAll('[data-pb]').forEach(b => b.onclick = () => pmxBuy(L[b.dataset.pb], gap)); $('#pgE').onclick = () => expForm(oneProj(), {rows: [{amount: gap, desc: ''}], pay: 'عهدتي'}); $('#pgG').onclick = () => go(have); $('#pgB').onclick = custMe; }
 // من «الكورة عند مين؟»: فلان صرف كذا، هي دي؟
 function pmxHint(r, code){ const L = r.hint || [], back = () => { S.pur = null; ballSheet(code); };
   openSheet(`<h3>🔗 ${esc(r.mat)} · ${n1(r.qty - r.bought)} ${esc(r.unit)}</h3><p class="muted" style="font-size:13px">اتسجلت صرفة شبهها. هي دي؟</p>${L.map((h, i) => `<div class="card" style="padding:10px 12px;margin-bottom:6px"><b>${esc(h.desc)}</b>${h.amount !== '' ? ` · ${money(h.amount)}` : ''}<small class="muted" style="display:block">${esc(h.by)}${h.cust ? ' من عهدته' : ''} · ${dd(h.date)}</small><div class="row" style="gap:6px;margin-top:8px;align-items:center"><input class="in" data-hq="${i}" inputmode="decimal" value="${esc(Math.round((r.qty - r.bought) * 100) / 100)}" style="width:90px" aria-label="الكمية"><span>${esc(r.unit)}</span><span style="flex:1"></span><button class="chip on" data-hy="${i}">أيوه، هي</button><button class="chip" data-hn="${i}">لأ</button></div></div>`).join('')}<button class="btn ghost" id="phO" style="margin-top:8px">افتح الطلب</button>`); $('#phO').onclick = () => purSheet(code);
