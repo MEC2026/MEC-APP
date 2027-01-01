@@ -337,7 +337,7 @@ body.lite *{animation:none!important;transition:none!important}body.lite img{ima
 <script>
 'use strict';
 /* ================= إعدادات ثابتة (مفيش أي سر هنا) ================= */
-const APP_VERSION = '0.21.2';
+const APP_VERSION = '0.21.3';
 const APP_NOTES = ["🧩 «رتّب الأوض» على اللوحة: اسحب كل أوضة لمكانها الحقيقي ولفّها.", "✅ اللي اتعمل بقى مكتوب جوه أوضته، ودوس عليه تروح للحصر أو الإنجاز.", "⛅ الطقس بقى بمكان المشروع نفسه. دوس على شريط الطقس تغيّر المكان.", "💰 مستخلص العميل: المبلغ المقترح بيطرح كل المستخلصات اللي قبله."];
 const DEFAULT_EXEC = 'https://script.google.com/macros/s/AKfycbwnuGSvVmsDOeQhQP0NwERUdAPuGeKczGtzsM-vZa5JYeoLzLpGON8kRmPQ1vbO2OcnXQ/exec';
 const LS = 'mec.';
@@ -9923,7 +9923,7 @@ function pvGest(){ const s = $('#pvS'), P = new Map(); let st = null, mv = 0, lp
   s.onpointerdown = e => { if (!PV.im) return; try { s.setPointerCapture(e.pointerId); } catch (x) {} P.set(e.pointerId, loc(e)); if (P.size === 2) { clearTimeout(lp); const a = [...P.values()]; two = {d: Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), c: [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2]}; st = null; PV.tmp = PV.tool === 'path' ? PV.tmp : null; drag = null; return; } if (P.size > 2) return;
     st = {q: loc(e), x: PV.x, y: PV.y, p: pct(loc(e)), h: hit(e)}; mv = 0; const T = PV.tool;
     if (T === 'pen') PV.tmp = {id: '', k: 'pen', c: PV.col, w: 3, pts: [st.p]}; else if (T === 'done') PV.tmp = {id: '', k: 'done', c: PV.col, pts: [st.p, st.p]}; else if (T === 'shape') PV.tmp = {id: '', k: PV.shp, c: PV.col, w: 3, pts: [st.p, st.p]}; else if (T === 'ruler') PV.tmp = {id: '', k: 'ruler', c: PV.col, w: 2, x: '', pts: [st.p, st.p]};
-    else if (T === 'move' && st.h) drag = st.h; if (!T && st.h) { const h = st.h; lp = setTimeout(() => { buzz(15); st = null; pvHold(h); }, 520); } };
+    else if (T === 'move' && st.h) drag = Object.assign({}, st.h); if (!T && st.h) { const h = st.h; lp = setTimeout(() => { buzz(15); st = null; pvHold(h); }, 520); } };
   s.onpointermove = e => { if (!P.has(e.pointerId)) return; const q = loc(e); P.set(e.pointerId, q); if (two && P.size === 2) { const a = [...P.values()], d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]), c = [(a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2]; PV.x += c[0] - two.c[0]; PV.y += c[1] - two.c[1]; zoom(d / (two.d || 1), c); two = {d, c}; return; } if (!st) return; mv = Math.max(mv, Math.hypot(q[0] - st.q[0], q[1] - st.q[1])); if (mv > 7) clearTimeout(lp); const p = pct(q);
     if (PV.tmp && PV.tool === 'pen') { const l = PV.tmp.pts[PV.tmp.pts.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > .3 && PV.tmp.pts.length < 390) PV.tmp.pts.push(p); pvOver(); } else if (PV.tmp && ['done', 'shape', 'ruler'].includes(PV.tool)) { PV.tmp.pts[1] = p; if (PV.tool === 'ruler' && PV.im.m) PV.tmp.x = n1(pvMt(PV.tmp.pts[0], p), 2) + ' م'; pvOver(); }
     else if (drag) { drag.at = p; pvDragTo(drag, st.p, p, false); } else if (mv > 4) { PV.x = st.x + q[0] - st.q[0]; PV.y = st.y + q[1] - st.q[1]; pvSet(false); } };
