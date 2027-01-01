@@ -337,8 +337,8 @@ body.lite *{animation:none!important;transition:none!important}body.lite img{ima
 <script>
 'use strict';
 /* ================= إعدادات ثابتة (مفيش أي سر هنا) ================= */
-const APP_VERSION = '0.21.0';
-const APP_NOTES = ["🧩 «رتّب الأوض» على اللوحة: اسحب كل أوضة لمكانها الحقيقي ولفّها.", "✅ اللي اتعمل بقى مكتوب جوه أوضته، ودوس عليه تروح للحصر أو الإنجاز."];
+const APP_VERSION = '0.21.1';
+const APP_NOTES = ["🧩 «رتّب الأوض» على اللوحة: اسحب كل أوضة لمكانها الحقيقي ولفّها.", "✅ اللي اتعمل بقى مكتوب جوه أوضته، ودوس عليه تروح للحصر أو الإنجاز.", "⛅ الطقس بقى بمكان المشروع نفسه. دوس على شريط الطقس تغيّر المكان.", "💰 مستخلص العميل: المبلغ المقترح بيطرح كل المستخلصات اللي قبله."];
 const DEFAULT_EXEC = 'https://script.google.com/macros/s/AKfycbwnuGSvVmsDOeQhQP0NwERUdAPuGeKczGtzsM-vZa5JYeoLzLpGON8kRmPQ1vbO2OcnXQ/exec';
 const LS = 'mec.';
 
@@ -2244,7 +2244,7 @@ async function duesSheet(project){
     <div class="card" style="border-color:var(--gold)"><div class="row"><b style="flex:1">الإجمالي يتبعت</b><b style="font-size:22px" class="mv">${nf(d.toSend)} ج</b></div>
       <small class="muted">مطلوب ${nf(d.total)} · متوقع بكرة +${nf(d.tomorrow)}</small></div>
     ${d.projects.map(p => `<div class="card" style="margin-bottom:10px">
-      <div class="row"><b style="flex:1">${esc(p.name)}</b>${p.toSend ? `<span class="pill p-warn">يتبعت <span class="mv">${nf(p.toSend)}</span></span>` : '<span class="pill p-ok">مش محتاج يتبعت</span>'}</div>
+      <div class="row"><b style="flex:1">${esc(p.name)}${p.st ? ` <span class="pill p-info">${esc(p.st)} وعليه فلوس</span>` : ''}</b>${p.toSend ? `<span class="pill p-warn">يتبعت <span class="mv">${nf(p.toSend)}</span></span>` : '<span class="pill p-ok">مش محتاج يتبعت</span>'}</div>
       <div class="row" style="gap:6px;margin-top:8px;text-align:center">
         <div style="flex:1"><small class="muted">المطلوب</small><div class="mv" style="font-weight:700">${nf(p.total)}</div></div>
         <div style="flex:1"><small class="muted">في العهدة</small><div class="mv" style="font-weight:700">${nf(p.custody)}</div></div>
@@ -7704,7 +7704,7 @@ async function ceDraw(code, sel, retOnly){
   ceKeep(code, r);
   const fin = r.items.filter(x => x.fin && x.war > x.warPaid);
   if (retOnly) { box.innerHTML = `<div class="sec-t" style="margin-top:12px">ضمان الأعمال عند العميل</div>${fin.length ? fin.map(x => `<div class="row" style="padding:6px 0"><b style="flex:1">مستخلص ختامي ${x.no}</b><span>${money(x.war - x.warPaid)}</span><small class="muted" style="margin-inline-start:8px">يستحق ${esc(x.warDue)}</small></div>`).join('') : '<small class="muted">مفيش</small>'}`; return; }
-  const d = r.draft;
+  const d = r.draft; if (d) d.unbilled = Math.max(0, Math.round(d.total - r.items.reduce((t, x) => t + (x.appr != null ? Number(x.appr) || 0 : Number(x.amt) || 0), 0)));   // كل مستخلص بقيمته لوحده
   box.innerHTML = `${d ? `<div class="card" style="padding:8px 10px"><b>المسودة الجاهزة (المنفذ × سعر العقد)</b><div class="row"><span style="flex:1">إجمالي المنفذ</span><b>${money(d.total)}</b></div><div class="row"><span style="flex:1">أعمال منفذة لم تُسجّل بمستخلص</span><b>${money(d.unbilled)}</b></div><button class="chip" id="ceDr" style="margin-top:6px">تفاصيل البنود ▾</button><div id="ceDrL" style="display:none">${d.lines.map(l => `<div class="row"><small style="flex:1">${esc(l.name)} · ${nf(l.done)} ${esc(l.unit)}</small><small>${nf(l.amount)}</small></div>`).join('')}</div></div>` : ''}
     <button class="btn gold" id="ceNew" style="margin-top:8px">➕ مستخلص اتقدّم للعميل</button>
     ${r.items.map(x => `<div class="irow"><div class="row"><b style="flex:1">مستخلص ${x.no}${x.fin ? ' (ختامي)' : ''}</b>${kPill(x.st)}</div><small class="muted">اتقدّم ${esc(x.sub)} · ${nf(x.amt)}${x.appr != null ? ' · اتعتمد ' + nf(x.appr) : ''}${x.paid ? ' · اتصرف ' + nf(x.paid) : ''}</small>
@@ -7719,14 +7719,14 @@ async function ceDraw(code, sel, retOnly){
 }
 function ceForm(code, x, d){
   x = x || {amt: d ? d.unbilled : '', sub: tdy()};
-  openSheet(`<h3>مستخلص العميل${x.no ? ' ' + x.no : ''}</h3><label class="f">تاريخ التقديم</label><input class="in" type="date" id="ceS" value="${esc(x.sub)}"><label class="f">المبلغ المقدّم</label><input class="in" id="ceA" inputmode="decimal" value="${esc(x.amt)}">
+  openSheet(`<h3>مستخلص العميل${x.no ? ' ' + x.no : ''}</h3><label class="f">تاريخ التقديم</label><input class="in" type="date" id="ceS" value="${esc(x.sub)}"><label class="f">قيمة المستخلص ده لوحده (من غير اللي قبله)</label><input class="in" id="ceA" inputmode="decimal" value="${esc(x.amt)}">
     <label class="f">المعتمد (لما يتعتمد)</label><input class="in" id="ceP" inputmode="decimal" value="${x.appr != null ? esc(x.appr) : ''}"><label class="f">اللي اتصرف</label><input class="in" id="ceD" inputmode="decimal" value="${x.paid ? esc(x.paid) : ''}">
     <label class="row" style="gap:8px;margin-top:10px"><input type="checkbox" id="ceF" ${x.fin ? 'checked' : ''}> <span>ده المستخلص الختامي (يتحجز ضمان الأعمال)</span></label>
     ${x.fin ? `<label class="f">اتصرف من الضمان</label><input class="in" id="ceW" inputmode="decimal" value="${esc(x.warPaid || '')}">` : ''}
     <button class="btn gold" id="ceGo" style="margin-top:10px">احفظ</button>`);
   $('#ceGo').onclick = async () => { const cv = i => Number(numIn($(i).value)) || 0;
     if (!(cv('#ceA') > 0)) { toast('اكتب المبلغ المقدّم'); return; }
-    const q = [$('#ceP').value !== '' && cv('#ceP') > cv('#ceA') ? 'المعتمد أكبر من المقدّم' : '', cv('#ceD') > ($('#ceP').value !== '' ? cv('#ceP') : cv('#ceA')) ? 'اللي اتصرف أكبر من المعتمد' : ''].filter(Boolean);
+    const q = [d && d.total > 0 && cv('#ceA') > d.unbilled + 1 ? 'المبلغ أكبر من الشغل المنفذ اللي لسه ما اتطلبش (' + nf(d.unbilled) + ')' : '', $('#ceP').value !== '' && cv('#ceP') > cv('#ceA') ? 'المعتمد أكبر من المقدّم' : '', cv('#ceD') > ($('#ceP').value !== '' ? cv('#ceP') : cv('#ceA')) ? 'اللي اتصرف أكبر من المعتمد' : ''].filter(Boolean);
     if (q.length && !confirmBox('🟠 ' + q.join('، و') + '. متأكد؟')) return;
     const s = await qSave('ceSave', {project: code, ce: {id: x.id, sub: $('#ceS').value, amt: digits($('#ceA').value), appr: $('#ceP').value === '' ? '' : digits($('#ceP').value), paid: digits($('#ceD').value) || 0, fin: $('#ceF').checked, warPaid: $('#ceW') ? digits($('#ceW').value) : undefined}}, 'مستخلص العميل');
     toast(s.ok ? (s.queued ? QMSG : 'اتحفظ ✓' + (x.id ? '' : ' · ارفع النسخة')) : errMsg(s)); S.kxTab = 'ce'; kxSheet(code, 'ce'); };
