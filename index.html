@@ -327,7 +327,7 @@ body.lite *{animation:none!important;transition:none!important}body.lite img{ima
 <script>
 'use strict';
 /* ================= إعدادات ثابتة (مفيش أي سر هنا) ================= */
-const APP_VERSION = '0.20.1';
+const APP_VERSION = '0.20.2';
 const APP_NOTES = ["📱 كل حاجة بتفتح صفحة كاملة، والسهم اللي فوق بيرجّعك خطوة لورا.", "⚡ التطبيق بيفتح على طول من الموبايل من غير ما يستنى النت.", "✨ التطبيق كله بقى مختصر: اللي بتكتبه باين الأول، والباقي ورا «تفاصيل».", "💰 الصرف بقى أخف: المبلغ وفي إيه واحفظ، والباقي في «تفاصيل». و«امسح» واحدة بس.", "⚡ الشاشات بتفتح في ساعتها بآخر بيانات محفوظة، والجديد بيجي وراها لوحده.", "🔗 العهدة: اكتب «وزرة 1500» مصروف، والطلب بتاعها يتقفل لوحده. والمطلوب في مشاريعك بقى ظاهر جوه «عهدتي».", "🌳 WBS: قسّم أي مشروع زي ما تحب، بالشغل وبالمكان، وكل جزء بنسبته.", "🏐 «الكورة عند مين؟»: كل حاجة واقفة، عند مين، ومن كام يوم، وبتوقّف إيه، وزرار للخطوة الجاية.", "📊 «واقفين فين» على اللوحة: نسبة كل أوضة وملاحظاتها، ونسبة الدور كله.", "🌙 المالك: «بكرة على اللوحة»: كل أوضة 🟢 ابدأ، أو 🟠 ناقصها حاجة ومعاها زرارها، أو ⚪ مش دورها. و«خطة بكرة» بتتملي من الخضرا بدوسة.", "🗑️ «إنجاز النهارده» بقى يتمسح للسلة ويرجع، ومعاه كمية المقاول.", "🗑️ المالك يقدر يمسح اللي اتسجل غلط، وبيفضل 30 يوم في ⚙️ ← سلة المسح. اللي عليه دفع ما يتمسحش.", "🔔 المهام والملاحظات بقت توصل للي عليه في الجرس وعلى الموبايل.", "🏗️ الموقع: علّم على اللوحة اللي اتعمل بتاريخه ومين عمله، ومهام وملاحظات وصور، وكل أوضة بحيطانها A B C D.", "🛠️ «اصنع بند»: أي بند بأي وحدة بخاماته وعمالته وتكلفته، ويتحفظ قالب.", "⚠️ وقت حساب المقاول: ملاحظات شغله قدامك، المفتوحة واللي اتقفلت بالصور.", "📐 المسقط بالأبواب والشبابيك والمقاسات.", "📱 المالك: 👥 الفريق بيبيّن مين سامح ومين قافل المكان والكاميرا والمايك والإشعارات على موبايله.", "📐 الحصر: «رحّل للمقايسة» بيرحّل الحصر كله دايمًا (حتى لو فاتح أوضة)، وبيقترح البند، وبينبّه لو الوحدة مختلفة.", "🏢 «انسخ الدور» بينسخ الأوض بأماكنها وأبوابها المشتركة من غير علامات «خلص». وتقدر تمسح دور أو بند عام وترجّعه من «🗑️ الممسوح».", "📦 الخامات: الشكاير والبساتل بعدد صحيح، ومعاها الأطقم والأبواب والشبابيك.", "✓ «اللي خلص»: البند بيظهر مرة واحدة حتى لو فيه كذا باب، ولو الحفظ ما وصلش لجوجل التطبيق بيقولك وبيبعته تاني.", "🎤 «4 ونص» و«3 وربع» بيتحسبوا صح، وإعدادات الحصر بقت واحدة لكل الفريق في المشروع.", "🔄 النسخة الجديدة من التطبيق بتظهر على طول."];
 const DEFAULT_EXEC = 'https://script.google.com/macros/s/AKfycbwnuGSvVmsDOeQhQP0NwERUdAPuGeKczGtzsM-vZa5JYeoLzLpGON8kRmPQ1vbO2OcnXQ/exec';
 const LS = 'mec.';
@@ -436,8 +436,10 @@ async function api(action, data = {}){
   if (READS.has(action) && !navigator.onLine) return fromCache(action, data, 'net');
   const fk = READS.has(action) || READ2.has(action) ? ckey(action, data) + '|' + (store.get('wrote', 0) || 0) : '', FL = S.fly = S.fly || {}; let r0;
   if (fk && FL[fk]) r0 = await FL[fk]; else { const q = apiNet(action, data); if (fk && action !== 'log' && action !== 'cerr') { FL[fk] = q; q.finally(() => { delete FL[fk]; }); } r0 = await q; }
+  if (r0.error === 'server' && (READS.has(action) || READ2.has(action)) && action !== 'login' && action !== 'bundle') { await new Promise(z => setTimeout(z, 1500)); r0 = await apiNet(action, data); }   // 0.20.1: غلطة لحظية عند جوجل: القراية بتتعاد مرة لوحدها
   if (r0.ok && !READS.has(action) && !READ2.has(action)) store.set('wrote', Date.now());
-  if (READS.has(action)) { if (r0.ok) cachePut(action, data, r0); else if (r0.error === 'net' || r0.error === 'slow') return fromCache(action, data, r0.error); }
+  if (READS.has(action)) { if (r0.ok) cachePut(action, data, r0); else if (r0.error === 'net' || r0.error === 'slow') return fromCache(action, data, r0.error);
+    else if (r0.error === 'server') { const c = await fromCache(action, data, 'server'); return c.ok ? c : r0; } }   // لو جوجل واقع، الصفحة بتفتح بآخر بيانات
   return r0;
 }
 async function apiNet(action, data = {}){
@@ -555,7 +557,7 @@ function wireLogin(){
   $('#forgot').onclick = () => { $('#app').innerHTML = forgotView(); wireForgot(); };
   /* لو مفيش مالك لسه (أول تشغيل خالص) يظهر إعداد المالك */
   api('status').then(r => {
-    if (r && r.error === 'server' && $('#app')) toast(errMsg(r), 15000);
+    if (r && r.error === 'server' && $('#ownerSetup')) $('#ownerSetup').innerHTML = `<small class=muted>${esc(errMsg(r))}</small>`;
     if (!r.ok || r.hasOwner || !$('#ownerSetup')) return;
     $('#ownerSetup').innerHTML = `<button class="btn ghost" id="osOpen" style="margin-top:12px">أول تشغيل: إعداد حساب المالك</button>`;
     $('#osOpen').onclick = () => { $('#app').innerHTML = ownerView(); wireOwner(); };
